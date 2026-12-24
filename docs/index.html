@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mind Sprout — Family Brain Game Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/15.5.86/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-ar: 'Readex Pro', system-ui, -apple-system, sans-serif;
+      --font-en: 'Fredoka', 'Readex Pro', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-ar);
+      background: radial-gradient(circle at top left, #f8fafc 0%, #eef2f6 55%, #e2e8f0 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    .phone-font-ar { font-family: var(--font-ar); }
+    .phone-font-en { font-family: var(--font-en); }
+
+    .phone-transition,
+    .phone-transition * {
+      transition: background-color 240ms ease, border-color 240ms ease, color 200ms ease, border-radius 240ms ease, box-shadow 200ms ease;
+    }
+
+    /* Squishy 3D Toy Button for Player Mode */
+    .btn-squishy {
+      border-bottom-width: 5px;
+      border-bottom-style: solid;
+      transition: transform 110ms cubic-bezier(0.34, 1.56, 0.64, 1), border-bottom-width 110ms ease, filter 120ms ease;
+    }
+    .btn-squishy:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+    .btn-squishy:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+    .btn-squishy:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Crisp Operational Button for Stats Mode */
+    .btn-crisp {
+      border-width: 1px;
+      border-style: solid;
+      transition: transform 120ms ease, opacity 120ms ease;
+    }
+    .btn-crisp:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* Frosted Glass Floating Game Card */
+    .game-card-float {
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom-width: 4px;
+      box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Custom subtle scrollbar */
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-track { background: transparent; }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* Backdrop & Mascot Animations */
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+    @keyframes cloudDriftReverse {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-12px); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.4; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+    @keyframes mascotJump {
+      0% { transform: scale(1) translateY(0); }
+      30% { transform: scale(1.14, 0.9) translateY(3px); }
+      60% { transform: scale(0.95, 1.12) translateY(-16px) rotate(-5deg); }
+      80% { transform: scale(1.04, 0.96) translateY(0) rotate(3deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    @keyframes blinkEyes {
+      0%, 44%, 48%, 100% { transform: scaleY(1); }
+      46% { transform: scaleY(0.12); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.6); opacity: 0; }
+    }
+    @keyframes sparklePop {
+      0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
+      100% { transform: translate(var(--sx), var(--sy)) scale(1.15); opacity: 0; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .anim-cloud-1 { animation: cloudDrift 7.5s ease-in-out infinite; }
+    .anim-cloud-2 { animation: cloudDriftReverse 9.5s ease-in-out infinite; }
+    .anim-twinkle { animation: twinkle 2.6s ease-in-out infinite; transform-origin: center; }
+    .anim-sun { animation: sunPulse 4.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+    .anim-mascot { animation: mascotFloat 3.2s ease-in-out infinite; cursor: pointer; }
+    .anim-mascot-jump { animation: mascotJump 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .mascot-eyes { animation: blinkEyes 4.2s infinite; transform-origin: center; transform-box: fill-box; }
+    .animate-shake { animation: shake 320ms ease-in-out; }
+
+    .confetti-piece {
+      position: absolute;
+      pointer-events: none;
+      animation: confettiFall 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .sparkle-pop {
+      position: absolute;
+      pointer-events: none;
+      animation: sparklePop 650ms ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-slate-900">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <script>
+    // =========================================================================
+    // 1. TONE.JS SYNTHESIZED SOUND ENGINE (100% Procedural, Zero External URLs)
+    // =========================================================================
+    const SoundEngine = {
+      enabled: true,
+      ready: false,
+      marimba: null,
+      chime: null,
+      bonk: null,
+      tickSynth: null,
+
+      async ensureReady() {
+        if (!this.enabled || typeof Tone === 'undefined') return false;
+        try {
+          if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          if (!this.ready) {
+            // Soft cozy marimba synth for taps & pentatonic tiles
+            this.marimba = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.008, decay: 0.22, sustain: 0.02, release: 0.35 },
+              volume: -8,
+            }).toDestination();
+
+            // Bright bell-like poly synth for chimes, chirps & victory fanfare
+            this.chime = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.28, sustain: 0.08, release: 0.45 },
+              volume: -10,
+            }).toDestination();
+
+            // Gentle soft wooden bonk for wrong answers (never harsh for kids)
+            this.bonk = new Tone.MembraneSynth({
+              pitchDecay: 0.04,
+              octaves: 2,
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.005, decay: 0.16, sustain: 0, release: 0.12 },
+              volume: -10,
+            }).toDestination();
+
+            // Subtle soft tick for final 2 seconds of timed questions
+            this.tickSynth = new Tone.Synth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.002, decay: 0.04, sustain: 0, release: 0.04 },
+              volume: -18,
+            }).toDestination();
+
+            this.ready = true;
+          }
+          return true;
+        } catch (err) {
+          return false;
+        }
+      },
+
+      async playTap() {
+        if (!(await this.ensureReady())) return;
+        try { this.marimba.triggerAttackRelease('G4', '16n'); } catch (_) {}
+      },
+
+      async playTile(index) {
+        if (!(await this.ensureReady())) return;
+        const scale = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5'];
+        const note = scale[index % scale.length];
+        try { this.marimba.triggerAttackRelease(note, '8n'); } catch (_) {}
+      },
+
+      async playCorrect(streak = 1) {
+        if (!(await this.ensureReady())) return;
+        try {
+          const now = Tone.now();
+          const base = ['C5', 'D5', 'E5', 'G5', 'A5'];
+          const root = base[Math.min(base.length - 1, Math.max(0, streak - 1))];
+          const high = ['E5', 'F#5', 'G5', 'B5', 'C6'][Math.min(4, Math.max(0, streak - 1))];
+          this.chime.triggerAttackRelease(root, '16n', now);
+          this.chime.triggerAttackRelease(high, '8n', now + 0.07);
+        } catch (_) {}
+      },
+
+      async playWrong() {
+        if (!(await this.ensureReady())) return;
+        try { this.bonk.triggerAttackRelease('C2', '8n'); } catch (_) {}
+      },
+
+      async playMascotChirp() {
+        if (!(await this.ensureReady())) return;
+        try {
+          const now = Tone.now();
+          this.chime.triggerAttackRelease('E5', '32n', now);
+          this.chime.triggerAttackRelease('A5', '16n', now + 0.08);
+        } catch (_) {}
+      },
+
+      async playVictory() {
+        if (!(await this.ensureReady())) return;
+        try {
+          const now = Tone.now();
+          this.chime.triggerAttackRelease('C5', '16n', now);
+          this.chime.triggerAttackRelease('E5', '16n', now + 0.09);
+          this.chime.triggerAttackRelease('G5', '16n', now + 0.18);
+          this.chime.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '4n', now + 0.28);
+        } catch (_) {}
+      },
+
+      async playTick() {
+        if (!(await this.ensureReady())) return;
+        try { this.tickSynth.triggerAttackRelease('A5', '32n'); } catch (_) {}
+      },
+    };
+
+    // =========================================================================
+    // 2. WORLD THEMES (3 Full-Page Seamless Illustrated Backdrops)
+    // =========================================================================
+    const WORLDS = {
+      meadow: {
+        id: 'meadow',
+        nameAr: 'مرج الصباح',
+        nameEn: 'Morning Meadow',
+        emoji: '☀️',
+        swatches: ['#7DD3FC', '#FFB800', '#FF7A3D', '#63C776'],
+        player: {
+          isNight: false,
+          skyTop: '#7DD3FC',
+          skyMid: '#E0F2FE',
+          skyBottom: '#FFFBEB',
+          hillFar: '#BAE6FD',
+          hillNear: '#86EFAC',
+          sunColor: '#FFB800',
+          primary: '#FF7A3D',
+          primaryDark: '#EA580C',
+          primarySoft: '#FFEDD5',
+          gold: '#FFB800',
+          goldDark: '#B45309',
+          goldSoft: '#FEF3C7',
+          leaf: '#10B981',
+          leafDark: '#047857',
+          leafSoft: '#DCFCE7',
+          accent: '#8B5CF6',
+          accentSoft: '#EDE9FE',
+          border: '#FDE68A',
+          cardLip: '#FCD34D',
+          textPrimary: '#1E293B',
+          textMuted: '#64748B',
+          hudText: '#1E293B',
+          cardRadius: 26,
+          buttonRadius: 20,
+          buttonHeight: 54,
+          moods: {
+            play: { top: '#7DD3FC', mid: '#E0F2FE', bottom: '#FFFBEB', hillFar: '#C7F2D4', hillNear: '#86EFAC' },
+            daily: { top: '#FDE68A', mid: '#FEF3C7', bottom: '#FFFDF5', hillFar: '#FCD34D', hillNear: '#A7F3D0' },
+            badges: { top: '#93C5FD', mid: '#DBEAFE', bottom: '#FEF3C7', hillFar: '#A5B4FC', hillNear: '#86EFAC' },
+          },
+        },
+        stats: {
+          primary: '#1E3A5F',
+          primaryDark: '#162C49',
+          primarySoft: '#EDF2F7',
+          accent: '#0F766E',
+          accentSoft: '#F0FDFA',
+          canvasFrom: '#F8FAFC',
+          canvasTo: '#F1F5F9',
+          border: '#E2E8F0',
+          textPrimary: '#0F172A',
+          textMuted: '#64748B',
+          success: '#059669',
+          successSoft: '#ECFDF5',
+          warning: '#D97706',
+          warningSoft: '#FFFBEB',
+          cardRadius: 18,
+          buttonRadius: 12,
+        },
+      },
+      observatory: {
+        id: 'observatory',
+        nameAr: 'مرصد النجوم',
+        nameEn: 'Starry Observatory',
+        emoji: '🌙',
+        swatches: ['#312E81', '#818CF8', '#FDE047', '#F472B6'],
+        player: {
+          isNight: true,
+          skyTop: '#312E81',
+          skyMid: '#6366F1',
+          skyBottom: '#E0E7FF',
+          hillFar: '#A5B4FC',
+          hillNear: '#818CF8',
+          sunColor: '#FEF08A',
+          primary: '#6366F1',
+          primaryDark: '#4338CA',
+          primarySoft: '#E0E7FF',
+          gold: '#FBBF24',
+          goldDark: '#B45309',
+          goldSoft: '#FEF3C7',
+          leaf: '#10B981',
+          leafDark: '#047857',
+          leafSoft: '#D1FAE5',
+          accent: '#EC4899',
+          accentSoft: '#FCE7F3',
+          border: '#C7D2FE',
+          cardLip: '#A5B4FC',
+          textPrimary: '#1E1B4B',
+          textMuted: '#4338CA',
+          hudText: '#FFFFFF',
+          cardRadius: 26,
+          buttonRadius: 20,
+          buttonHeight: 54,
+          moods: {
+            play: { top: '#312E81', mid: '#6366F1', bottom: '#E0E7FF', hillFar: '#A5B4FC', hillNear: '#818CF8' },
+            daily: { top: '#4C1D95', mid: '#8B5CF6', bottom: '#F3E8FF', hillFar: '#C4B5FD', hillNear: '#A78BFA' },
+            badges: { top: '#1E1B4B', mid: '#4338CA', bottom: '#DDD6FE', hillFar: '#818CF8', hillNear: '#6366F1' },
+          },
+        },
+        stats: {
+          primary: '#4338CA',
+          primaryDark: '#312E81',
+          primarySoft: '#EEF2FF',
+          accent: '#7C3AED',
+          accentSoft: '#F5F3FF',
+          canvasFrom: '#F8FAFC',
+          canvasTo: '#EEF2FF',
+          border: '#E2E8F0',
+          textPrimary: '#0F172A',
+          textMuted: '#64748B',
+          success: '#059669',
+          successSoft: '#ECFDF5',
+          warning: '#D97706',
+          warningSoft: '#FFFBEB',
+          cardRadius: 18,
+          buttonRadius: 12,
+        },
+      },
+      lagoon: {
+        id: 'lagoon',
+        nameAr: 'بحيرة النعناع',
+        nameEn: 'Mint Lagoon',
+        emoji: '🌿',
+        swatches: ['#38BDF8', '#14B8A6', '#FFBE2E', '#6EE7B7'],
+        player: {
+          isNight: false,
+          skyTop: '#5BC0F8',
+          skyMid: '#CCFBF1',
+          skyBottom: '#F0FDF4',
+          hillFar: '#99F6E4',
+          hillNear: '#6EE7B7',
+          sunColor: '#FFBE2E',
+          primary: '#0D9488',
+          primaryDark: '#0F766E',
+          primarySoft: '#CCFBF1',
+          gold: '#F59E0B',
+          goldDark: '#B45309',
+          goldSoft: '#FEF3C7',
+          leaf: '#10B981',
+          leafDark: '#047857',
+          leafSoft: '#D1FAE5',
+          accent: '#0284C7',
+          accentSoft: '#E0F2FE',
+          border: '#99F6E4',
+          cardLip: '#5EEAD4',
+          textPrimary: '#134E4A',
+          textMuted: '#4D7C74',
+          hudText: '#134E4A',
+          cardRadius: 26,
+          buttonRadius: 20,
+          buttonHeight: 54,
+          moods: {
+            play: { top: '#5BC0F8', mid: '#CCFBF1', bottom: '#F0FDF4', hillFar: '#99F6E4', hillNear: '#6EE7B7' },
+            daily: { top: '#67E8F9', mid: '#FEF3C7', bottom: '#F0FDF4', hillFar: '#A7F3D0', hillNear: '#5EEAD4' },
+            badges: { top: '#38BDF8', mid: '#A5F3FC', bottom: '#ECFDF5', hillFar: '#67E8F9', hillNear: '#34D399' },
+          },
+        },
+        stats: {
+          primary: '#0F766E',
+          primaryDark: '#115E59',
+          primarySoft: '#F0FDFA',
+          accent: '#0284C7',
+          accentSoft: '#E0F2FE',
+          canvasFrom: '#F8FAFC',
+          canvasTo: '#F0FDFA',
+          border: '#E2E8F0',
+          textPrimary: '#0F172A',
+          textMuted: '#64748B',
+          success: '#059669',
+          successSoft: '#ECFDF5',
+          warning: '#D97706',
+          warningSoft: '#FFFBEB',
+          cardRadius: 18,
+          buttonRadius: 12,
+        },
+      },
+    };
+
+    const AVATARS = [
+      { id: 'bomo', nameAr: 'بومو', nameEn: 'Bomo', tagAr: 'بومة ذكية', tagEn: 'Wise Owl' },
+      { id: 'ziko', nameAr: 'زيكو', nameEn: 'Ziko', tagAr: 'روبوت مرح', tagEn: 'Spark Bot' },
+      { id: 'felfel', nameAr: 'فلفل', nameEn: 'Felfel', tagAr: 'ثعلب سريع', tagEn: 'Swift Fox' },
+    ];
+
+    const COLOR_DEFS = [
+      { id: 'red', hex: '#EF4444', dark: '#B91C1C', emoji: '🍎' },
+      { id: 'blue', hex: '#3B82F6', dark: '#1D4ED8', emoji: '🐳' },
+      { id: 'green', hex: '#10B981', dark: '#047857', emoji: '🐸' },
+      { id: 'amber', hex: '#F59E0B', dark: '#B45309', emoji: '☀️' },
+    ];
+
+    // =========================================================================
+    // 3. BILINGUAL COPY (Arabic RTL default & English LTR)
+    // =========================================================================
+    const COPY = {
+      ar: {
+        studioTitle: 'نبتة الذكاء — استوديو ألعاب الذكاء للعائلة',
+        studioSub: 'وضع خاص للأطفال (٥-٩) ووضع تحدي للكبار + مؤثرات Tone.js',
+        modeHeading: 'الوضع النشط (بدون رمز)',
+        playerModeBtn: 'وضع اللعب (Player)',
+        statsModeBtn: 'لوحة الذكاء (Stats)',
+        audienceHeading: 'مستوى العائلة والصوت',
+        kidsLabel: 'الأطفال (٥-٩)',
+        parentsLabel: 'الكبار (تحدي)',
+        soundOn: 'الصوت: شغّال',
+        soundOff: 'الصوت: مكتوم',
+        tweakerHeading: 'تخصيص صعوبة الألعاب (Tweaker)',
+        paceLabel: 'سرعة اللعب',
+        paces: { relaxed: 'بطيء', balanced: 'متوسط', turbo: 'سريع' },
+        timerLabel: 'المؤقت',
+        timerOn: 'مؤقت شغّال ⏱️',
+        timerZen: 'بدون مؤقت (Zen) 🧘',
+        startLevelLabel: 'مستوى البداية لكل لعبة',
+        worldHeading: 'عالم الخلفية (الثيم)',
+        avatarHeading: 'صديق الذكاء (Avatar)',
+        langHeading: 'اللغة والاتجاه',
+        tokensHeading: 'Flutter Design Tokens & Backdrop',
+        copyTokens: 'نسخ Dart Tokens',
+        copiedTokens: 'تم النسخ ✓',
+        playTabs: { play: 'العب', daily: 'التحدي', badges: 'أوسمتي' },
+        statsTabs: { overview: 'نظرة عامة', tweaker: 'الصعوبة', history: 'السجل' },
+        backToPlay: 'العودة للعب ⚡',
+        jarTitle: 'برطمان الشرارات',
+        brainScoreLabel: 'نقاط الذكاء',
+        streakLabel: (n) => `سلسلة ${n} أيام 🔥`,
+        bestLabel: 'الأفضل',
+        playNow: 'العب الآن!',
+        backBtn: 'رجوع',
+        games: {
+          memory: { title: 'ذاكرة الأضواء', skill: 'الذاكرة', descKids: 'راقب المربعات المضيئة وأعد الضغط عليها بسهولة!', descParents: 'تحدي تسلسل أضواء سريع يزداد طوله كل جولة!' },
+          focus: { title: 'خدعة الألوان', skill: 'التركيز', descKids: 'اختر اللون المطابق بمساعدة الرموز اللطيفة!', descParents: 'تحدي ستروب حقيقي: اختر لون الخط وليس الكلمة!' },
+          speed: { title: 'حساب سريع', skill: 'السرعة', descKids: 'مسائل جمع وطرح بسيطة ومرحة للأبطال!', descParents: 'جمع وطرح وضرب سريع بـ ٤ خيارات متقاربة!' },
+        },
+        cheersKids: [
+          'أهلاً يا بطل! جاهز نجمع شرارات ذكاء؟ ✨',
+          'خد وقتك والعب بمرح! إنت شاطر جداً! 🌟',
+          'كل لعبة بتخلي عقلك أقوى وأذكى! 🧠',
+        ],
+        cheersParents: [
+          'جاهز لتحدي التركيز والسرعة في ٣ دقائق؟ ⚡',
+          'اختبر ذاكرتك ورد فعلك في وضع الكبار! 🎯',
+          'حاول تحطم رقمك القياسي بسلسلة متواصلة! 🏆',
+        ],
+        memoryWatch: 'راقب الأضواء جيداً... 👀',
+        memoryTurn: 'دورك الآن! اضغط بالترتيب ✨',
+        memoryRetryHint: 'ولا يهمك! هنعيدلك الأضواء مرة تانية 💡',
+        memoryRound: (r, max) => `الجولة ${r} من ${max}`,
+        focusPromptKids: 'اختر اللون الصحيح:',
+        focusPromptParents: 'اختر لون الخط (وليس الكلمة!):',
+        focusRound: (r, max) => `سؤال ${r}/${max}`,
+        comboLabel: (c) => `سلسلة ×${c} 🔥`,
+        zenBadge: '🧘 بدون مؤقت',
+        timeLeft: (s) => `${s.toFixed(1)}ث`,
+        resultTitle: 'أحسنت يا بطل! 🎉',
+        resultNiceTry: 'محاولة رائعة! 💪',
+        earnedSparks: (n) => `+${n} ⚡ شرارة ذكاء`,
+        playAgain: 'العب مجدداً',
+        doneBtn: 'تم',
+        dailyTitle: 'تمرين ٣ دقائق للعائلة',
+        dailySub: 'العب جولة من كل لعبة لفتح صندوق الشرارات اليومي!',
+        dailyProgress: (done) => `أنجزت ${done} من 3 ألعاب`,
+        playNext: 'العب اللعبة التالية ⚡',
+        claimChest: 'افتح الصندوق +50 ⚡ 🎁',
+        chestClaimed: 'تم فتح صندوق اليوم ✓',
+        badgesTitle: 'أوسمة الذكاء',
+        recentWins: 'آخر الجلسات',
+        kpiBrain: 'نقاط الذكاء',
+        kpiSparks: 'الشرارات',
+        kpiStreak: 'السلسلة',
+        breakdownTitle: 'توزيع المهارات الذهنية',
+        bestByTierTitle: 'أفضل النتائج (أطفال مقابل كبار)',
+        filterAll: 'الكل',
+        noSessions: 'العب أول جولة لتظهر إحصائياتك هنا!',
+        resetBtn: 'إعادة ضبط التقدم التجريبي',
+        colors: { red: 'أحمر', blue: 'أزرق', green: 'أخضر', amber: 'أصفر' },
+      },
+      en: {
+        studioTitle: 'Mind Sprout — Family Brain Game Studio',
+        studioSub: 'Kids Mode (5–9) & Parents Challenge Mode + Tone.js Audio',
+        modeHeading: 'Active Mode (No PIN)',
+        playerModeBtn: 'Player Mode',
+        statsModeBtn: 'Stats Mode',
+        audienceHeading: 'Family Difficulty & Sound',
+        kidsLabel: 'Kids (5–9)',
+        parentsLabel: 'Parents (Pro)',
+        soundOn: 'Sound: ON',
+        soundOff: 'Sound: OFF',
+        tweakerHeading: 'Per-Game Difficulty Tweaker',
+        paceLabel: 'Game Pace',
+        paces: { relaxed: 'Relaxed', balanced: 'Balanced', turbo: 'Turbo' },
+        timerLabel: 'Timer Mode',
+        timerOn: 'Timed ⏱️',
+        timerZen: 'Zen (No Timer) 🧘',
+        startLevelLabel: 'Starting Level per Game',
+        worldHeading: 'Backdrop World Theme',
+        avatarHeading: 'Brain Buddy Avatar',
+        langHeading: 'Language & Direction',
+        tokensHeading: 'Flutter Design Tokens & Backdrop',
+        copyTokens: 'Copy Dart Tokens',
+        copiedTokens: 'Copied ✓',
+        playTabs: { play: 'Play', daily: 'Daily', badges: 'Badges' },
+        statsTabs: { overview: 'Overview', tweaker: 'Difficulty', history: 'History' },
+        backToPlay: 'Back to Play ⚡',
+        jarTitle: 'Brain Spark Jar',
+        brainScoreLabel: 'Brain Score',
+        streakLabel: (n) => `${n}-Day Streak 🔥`,
+        bestLabel: 'Best',
+        playNow: 'Play!',
+        backBtn: 'Back',
+        games: {
+          memory: { title: 'Light Trail', skill: 'Memory', descKids: 'Watch the glowing tiles and tap them back gently!', descParents: 'Fast-paced light sequences with rapid growth & multipliers!' },
+          focus: { title: 'Color Trick', skill: 'Focus', descKids: 'Tap the matching color with friendly emoji cues!', descParents: 'True Stroop clash: tap the INK color, ignore the word!' },
+          speed: { title: 'Quick Pop', skill: 'Speed', descKids: 'Friendly single-digit addition & simple subtraction!', descParents: 'Two-digit add/sub & multiplication with 4 close choices!' },
+        },
+        cheersKids: [
+          'Hey superstar! Ready to collect Brain Sparks? ✨',
+          'Take your time and have fun! You got this! 🌟',
+          'Every game helps your brain grow stronger! 🧠',
+        ],
+        cheersParents: [
+          'Ready for a 3-minute focus & speed workout? ⚡',
+          'Test your memory & reflexes in Parents Mode! 🎯',
+          'Build a combo streak to beat your high score! 🏆',
+        ],
+        memoryWatch: 'Watch closely... 👀',
+        memoryTurn: 'Your turn! Tap in order ✨',
+        memoryRetryHint: 'No worries! Replaying the lights for you 💡',
+        memoryRound: (r, max) => `Round ${r} of ${max}`,
+        focusPromptKids: 'Tap the matching color:',
+        focusPromptParents: 'Tap the INK color (not the word!):',
+        focusRound: (r, max) => `Q ${r}/${max}`,
+        comboLabel: (c) => `${c}x Combo 🔥`,
+        zenBadge: '🧘 Zen Mode',
+        timeLeft: (s) => `${s.toFixed(1)}s`,
+        resultTitle: 'Awesome Job! 🎉',
+        resultNiceTry: 'Great Effort! 💪',
+        earnedSparks: (n) => `+${n} ⚡ Brain Sparks`,
+        playAgain: 'Play Again',
+        doneBtn: 'Done',
+        dailyTitle: '3-Minute Family Workout',
+        dailySub: 'Complete 1 round of each game to unlock the Daily Spark Chest!',
+        dailyProgress: (done) => `${done} of 3 completed`,
+        playNext: 'Play Next Game ⚡',
+        claimChest: 'Claim Chest +50 ⚡ 🎁',
+        chestClaimed: 'Daily Chest Claimed ✓',
+        badgesTitle: 'Brain Badges',
+        recentWins: 'Recent Sessions',
+        kpiBrain: 'Brain Score',
+        kpiSparks: 'Sparks',
+        kpiStreak: 'Streak',
+        breakdownTitle: 'Cognitive Breakdown',
+        bestByTierTitle: 'Best Scores (Kids vs Parents)',
+        filterAll: 'All',
+        noSessions: 'Play your first round to see stats here!',
+        resetBtn: 'Reset Demo Progress',
+        colors: { red: 'RED', blue: 'BLUE', green: 'GREEN', amber: 'YELLOW' },
+      },
+    };
+
+    // =========================================================================
+    // 4. TIMERS & APPLICATION STATE
+    // =========================================================================
+    let activeTimers = [];
+    function clearAllGameTimers() {
+      activeTimers.forEach((id) => {
+        clearTimeout(id);
+        clearInterval(id);
+      });
+      activeTimers = [];
+    }
+    function setManagedTimeout(fn, ms) {
+      const id = setTimeout(fn, ms);
+      activeTimers.push(id);
+      return id;
+    }
+    function setManagedInterval(fn, ms) {
+      const id = setInterval(fn, ms);
+      activeTimers.push(id);
+      return id;
+    }
+
+    function createInitialProgress() {
+      return {
+        sparks: 120,
+        streak: 3,
+        skills: { memory: 72, focus: 68, speed: 75 },
+        bestScores: {
+          kids: { memory: 3, focus: 6, speed: 7 },
+          parents: { memory: 4, focus: 7, speed: 9 },
+        },
+        dailyDone: { memory: false, focus: false, speed: false },
+        dailyChestClaimed: false,
+        sessions: [
+          { id: 's1', game: 'memory', audience: 'kids', scoreTextAr: '٣ جولات', scoreTextEn: '3 Rounds', sparks: 25, timeAr: 'أمس', timeEn: 'Yesterday' },
+          { id: 's2', game: 'speed', audience: 'parents', scoreTextAr: '٩ إجابات', scoreTextEn: '9 Solved', sparks: 40, timeAr: 'صباحاً', timeEn: 'This morning' },
+        ],
+      };
+    }
+
+    const state = {
+      mode: 'player', // 'player' | 'stats'
+      audience: 'kids', // 'kids' | 'parents'
+      pace: 'relaxed', // 'relaxed' | 'balanced' | 'turbo'
+      timerEnabled: true,
+      startLevels: { memory: 1, focus: 1, speed: 1 },
+      soundEnabled: true,
+      world: 'meadow', // 'meadow' | 'observatory' | 'lagoon'
+      avatar: 'bomo', // 'bomo' | 'ziko' | 'felfel'
+      lang: 'ar', // 'ar' | 'en'
+      playTab: 'play', // 'play' | 'daily' | 'badges'
+      statsTab: 'overview', // 'overview' | 'tweaker' | 'history'
+      historyFilter: 'all', // 'all' | 'kids' | 'parents'
+      tweakerOpen: false,
+      tokensOpen: false,
+      copiedTokens: false,
+      cheerIndex: 0,
+      customSpeech: null,
+      avatarJumping: false,
+      progress: createInitialProgress(),
+
+      // Active mini-game state
+      activeGame: null, // null | 'memory' | 'focus' | 'speed'
+      gamePhase: 'idle', // 'idle' | 'playing' | 'result'
+      lastResult: null,
+
+      // Light Trail (Memory)
+      mem: { round: 1, maxRounds: 3, sequence: [], inputIndex: 0, phase: 'watch', litTile: -1, wrongTile: -1, retriesLeft: 1, hintBanner: false },
+      // Color Trick (Focus)
+      foc: { round: 1, maxRounds: 7, score: 0, combo: 0, timeLeft: 7.5, maxTime: 7.5, lastTickSec: 99, wordColor: 'red', inkColor: 'blue', shake: false },
+      // Quick Pop (Speed)
+      spd: { round: 1, maxRounds: 8, score: 0, combo: 0, timeLeft: 9.0, maxTime: 9.0, lastTickSec: 99, question: '', answer: 0, options: [], shake: false },
+    };
+
+    function t() { return COPY[state.lang]; }
+    function getWorld() { return WORLDS[state.world]; }
+    function getBrainScore() {
+      const s = state.progress.skills;
+      return Math.round((s.memory + s.focus + s.speed) / 3);
+    }
+    function getPaceMultiplier() {
+      if (state.pace === 'relaxed') return 1.25;
+      if (state.pace === 'turbo') return 0.75;
+      return 1.0;
+    }
+
+    // =========================================================================
+    // 5. HANDCRAFTED MULTI-COLOR INLINE SVG AVATARS & ICONS
+    // =========================================================================
+    function getAvatarSvg(id, size = 94) {
+      if (id === 'bomo') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M28 32L20 14L40 24Z" fill="#92400E" stroke="#78350F" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M82 32L90 14L70 24Z" fill="#92400E" stroke="#78350F" stroke-width="2.5" stroke-linejoin="round"/>
+            <ellipse cx="22" cy="64" rx="11" ry="18" transform="rotate(14 22 64)" fill="#B45309" stroke="#78350F" stroke-width="2.5"/>
+            <ellipse cx="88" cy="64" rx="11" ry="18" transform="rotate(-14 88 64)" fill="#B45309" stroke="#78350F" stroke-width="2.5"/>
+            <ellipse cx="55" cy="60" rx="33" ry="36" fill="#D97706" stroke="#78350F" stroke-width="3"/>
+            <ellipse cx="55" cy="73" rx="21" ry="19" fill="#FEF3C7"/>
+            <path d="M47 72C50 70 53 71 55 73C57 71 60 70 63 72V80C60 78.5 57 79 55 81C53 79 50 78.5 47 80V72Z" fill="#38BDF8" stroke="#0284C7" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="42" cy="48" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="68" cy="48" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+            <line x1="54" y1="48" x2="56" y2="48" stroke="#1E293B" stroke-width="3"/>
+            <g class="mascot-eyes">
+              <circle cx="42" cy="48" r="5" fill="#1E293B"/>
+              <circle cx="40.5" cy="46" r="1.8" fill="#FFFFFF"/>
+              <circle cx="68" cy="48" r="5" fill="#1E293B"/>
+              <circle cx="66.5" cy="46" r="1.8" fill="#FFFFFF"/>
+            </g>
+            <path d="M51 55L55 62L59 55Z" fill="#FBBF24" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+            <ellipse cx="44" cy="96" rx="7" ry="4" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+            <ellipse cx="66" cy="96" rx="7" ry="4" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+          </svg>
+        `;
+      }
+      if (id === 'ziko') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="55" y1="29" x2="55" y2="17" stroke="#0F766E" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="55" cy="13" r="8" fill="#FDE047" stroke="#D97706" stroke-width="2.2"/>
+            <circle cx="55" cy="13" r="13" fill="#FDE047" fill-opacity="0.28"/>
+            <rect x="16" y="46" width="9" height="18" rx="4.5" fill="#38BDF8" stroke="#0284C7" stroke-width="2.5"/>
+            <rect x="85" y="46" width="9" height="18" rx="4.5" fill="#38BDF8" stroke="#0284C7" stroke-width="2.5"/>
+            <rect x="24" y="29" width="62" height="50" rx="18" fill="#34D399" stroke="#047857" stroke-width="3"/>
+            <rect x="32" y="39" width="46" height="28" rx="11" fill="#0F172A"/>
+            <g class="mascot-eyes">
+              <circle cx="45" cy="52" r="5.5" fill="#38BDF8"/>
+              <circle cx="43.5" cy="50" r="2" fill="#FFFFFF"/>
+              <circle cx="65" cy="52" r="5.5" fill="#38BDF8"/>
+              <circle cx="63.5" cy="50" r="2" fill="#FFFFFF"/>
+            </g>
+            <path d="M49 60C51.5 63 58.5 63 61 60" stroke="#FDE047" stroke-width="2.8" stroke-linecap="round"/>
+            <rect x="35" y="79" width="40" height="17" rx="8" fill="#10B981" stroke="#047857" stroke-width="2.8"/>
+            <circle cx="55" cy="87.5" r="4" fill="#FDE047"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M26 42L21 15L46 28Z" fill="#F97316" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M27 36L25 22L39 29Z" fill="#FEF3C7"/>
+          <path d="M84 42L89 15L64 28Z" fill="#F97316" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M83 36L85 22L71 29Z" fill="#FEF3C7"/>
+          <ellipse cx="55" cy="83" rx="22" ry="15" fill="#FB923C" stroke="#C2410C" stroke-width="2.8"/>
+          <path d="M24 52C24 35 38 25 55 25C72 25 86 35 86 52C86 67 72 75 55 75C38 75 24 67 24 52Z" fill="#F97316" stroke="#C2410C" stroke-width="3"/>
+          <path d="M26 56C34 52 44 58 55 73C41 74 29 67 26 56Z" fill="#FEF3C7"/>
+          <path d="M84 56C76 52 66 58 55 73C69 74 81 67 84 56Z" fill="#FEF3C7"/>
+          <g class="mascot-eyes">
+            <circle cx="43" cy="49" r="5" fill="#1E293B"/>
+            <circle cx="41.5" cy="47" r="1.8" fill="#FFFFFF"/>
+            <circle cx="67" cy="49" r="5" fill="#1E293B"/>
+            <circle cx="65.5" cy="47" r="1.8" fill="#FFFFFF"/>
+          </g>
+          <ellipse cx="55" cy="59" rx="4.5" ry="3.2" fill="#1E293B"/>
+          <path d="M50 64C52 66.5 58 66.5 60 64" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="33" y="70" width="44" height="11" rx="5.5" fill="#14B8A6" stroke="#0F766E" stroke-width="2.5"/>
+          <rect x="63" y="77" width="11" height="16" rx="4" fill="#0D9488" stroke="#0F766E" stroke-width="2.2"/>
+        </svg>
+      `;
+    }
+
+    function getGameIconSvg(game, size = 64) {
+      if (game === 'memory') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 72 72" fill="none">
+            <rect width="72" height="72" rx="20" fill="#EDE9FE"/>
+            <rect x="13" y="13" width="20" height="20" rx="6" fill="#C4B5FD"/>
+            <rect x="39" y="13" width="20" height="20" rx="6" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
+            <rect x="13" y="39" width="20" height="20" rx="6" fill="#8B5CF6" stroke="#6D28D9" stroke-width="2"/>
+            <rect x="39" y="39" width="20" height="20" rx="6" fill="#C4B5FD"/>
+            <path d="M49 18L50.8 21.8L55 22.3L51.9 25L52.8 29L49 27L45.2 29L46.1 25L43 22.3L47.2 21.8Z" fill="#FFFFFF"/>
+          </svg>
+        `;
+      }
+      if (game === 'focus') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 72 72" fill="none">
+            <rect width="72" height="72" rx="20" fill="#FFE4E6"/>
+            <circle cx="28" cy="28" r="12" fill="#EF4444" fill-opacity="0.88"/>
+            <circle cx="44" cy="28" r="12" fill="#3B82F6" fill-opacity="0.85"/>
+            <circle cx="36" cy="43" r="12" fill="#10B981" fill-opacity="0.88"/>
+            <circle cx="36" cy="34" r="5" fill="#FDE047"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 72 72" fill="none">
+          <rect width="72" height="72" rx="20" fill="#FEF3C7"/>
+          <path d="M40 12L21 39H35L31 60L51 33H37L40 12Z" fill="#F59E0B" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function getSparkJarSvg(sparks, maxSparks = 300) {
+      const ratio = Math.min(1, Math.max(0.14, sparks / maxSparks));
+      const fillH = Math.round(ratio * 48);
+      const fillY = 66 - fillH;
+      return `
+        <svg width="64" height="74" viewBox="0 0 64 74" fill="none">
+          <defs>
+            <clipPath id="sparkJarClip">
+              <rect x="11" y="18" width="42" height="48" rx="14"/>
+            </clipPath>
+          </defs>
+          <rect x="17" y="6" width="30" height="9" rx="4" fill="#6366F1" stroke="#4338CA" stroke-width="2.5"/>
+          <rect x="10" y="16" width="44" height="52" rx="15" fill="#FFFFFF" fill-opacity="0.9" stroke="#94A3B8" stroke-width="2.5"/>
+          <g clip-path="url(#sparkJarClip)">
+            <rect x="10" y="${fillY}" width="44" height="${fillH + 4}" fill="#FDE047"/>
+            <path d="M10 ${fillY} Q22 ${fillY - 4} 32 ${fillY} T54 ${fillY} V70 H10 Z" fill="#F59E0B"/>
+            <circle cx="23" cy="${Math.min(60, fillY + 11)}" r="2.5" fill="#FFFFFF" fill-opacity="0.85"/>
+            <circle cx="40" cy="${Math.min(61, fillY + 17)}" r="2" fill="#FFFFFF" fill-opacity="0.85"/>
+            <circle cx="32" cy="${Math.min(62, fillY + 7)}" r="3" fill="#FEF08A"/>
+          </g>
+          <path d="M17 25V46" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.85"/>
+        </svg>
+      `;
+    }
+
+    function getPlayNavIcon(tab, active, color) {
+      if (tab === 'play') {
+        return `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="3" y="6" width="22" height="16" rx="7" fill="${active ? color : '#CBD5E1'}"/><path d="M12 11L18 14L12 17V11Z" fill="#FFFFFF"/></svg>`;
+      }
+      if (tab === 'daily') {
+        return `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="4" y="4" width="20" height="20" rx="6" fill="${active ? color : '#CBD5E1'}"/><path d="M9.5 14.5L12.8 17.8L19 11" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      }
+      return `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M14 3L17.4 9.8L25 10.9L19.5 16.2L20.8 23.8L14 20.2L7.2 23.8L8.5 16.2L3 10.9L10.6 9.8L14 3Z" fill="${active ? '#FBBF24' : '#CBD5E1'}" stroke="${active ? '#D97706' : '#94A3B8'}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+    }
+
+    // =========================================================================
+    // 6. EFFECTS (Confetti, Sparkles, Clipboard)
+    // =========================================================================
+    function triggerConfetti() {
+      const host = document.getElementById('confetti-layer');
+      if (!host) return;
+      const colors = ['#FBBF24', '#38BDF8', '#FB7185', '#34D399', '#A78BFA', '#FB923C'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() * 0.4 - 0.2);
+        const dist = 65 + Math.random() * 110;
+        el.style.left = '50%';
+        el.style.top = '44%';
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 35}px`);
+        el.style.setProperty('--rot', `${(Math.random() * 480 - 240).toFixed(0)}deg`);
+        el.style.width = '10px';
+        el.style.height = '10px';
+        el.style.borderRadius = i % 2 === 0 ? '9999px' : '3px';
+        el.style.background = colors[i % colors.length];
+        host.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+      }
+    }
+
+    function triggerAvatarSparkles() {
+      const host = document.getElementById('avatar-sparkle-host');
+      if (!host) return;
+      const dirs = [[-36, -34], [38, -30], [-42, 10], [42, 8], [0, -44]];
+      dirs.forEach(([sx, sy]) => {
+        const el = document.createElement('div');
+        el.className = 'sparkle-pop';
+        el.style.left = '50%';
+        el.style.top = '40%';
+        el.style.setProperty('--sx', `${sx}px`);
+        el.style.setProperty('--sy', `${sy}px`);
+        el.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#FBBF24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>`;
+        host.appendChild(el);
+        setTimeout(() => el.remove(), 700);
+      });
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 7. PLAYABLE MINI-GAMES LOGIC (KIDS vs PARENTS + TWEAKER + TONE.JS)
+    // =========================================================================
+    function finishMiniGame(game, won, score, sparksEarned, summaryAr, summaryEn) {
+      clearAllGameTimers();
+      state.gamePhase = 'result';
+      const tier = state.audience;
+      const mult = tier === 'parents' ? 1.4 : 1.0;
+      const finalSparks = Math.round(sparksEarned * mult);
+
+      state.lastResult = { game, won, score, sparksEarned: finalSparks, summaryAr, summaryEn, audience: tier };
+      state.progress.sparks += finalSparks;
+      state.progress.dailyDone[game] = true;
+      if (score > state.progress.bestScores[tier][game]) {
+        state.progress.bestScores[tier][game] = score;
+      }
+      const boost = won ? 3 : 1;
+      state.progress.skills[game] = Math.min(99, state.progress.skills[game] + boost);
+      state.progress.sessions.unshift({
+        id: 's-' + Date.now(),
+        game,
+        audience: tier,
+        scoreTextAr: summaryAr,
+        scoreTextEn: summaryEn,
+        sparks: finalSparks,
+        timeAr: 'الآن',
+        timeEn: 'Just now',
+      });
+      render();
+      if (won || finalSparks >= 15) {
+        triggerConfetti();
+        SoundEngine.playVictory();
+      }
+    }
+
+    // --- 1. LIGHT TRAIL (MEMORY) ---
+    function startMemoryGame() {
+      clearAllGameTimers();
+      state.activeGame = 'memory';
+      state.gamePhase = 'playing';
+      const isKids = state.audience === 'kids';
+      state.mem = {
+        round: 1,
+        maxRounds: isKids ? 3 : 4,
+        sequence: [],
+        inputIndex: 0,
+        phase: 'watch',
+        litTile: -1,
+        wrongTile: -1,
+        retriesLeft: isKids ? 1 : 0,
+        hintBanner: false,
+      };
+      beginMemoryRound(false);
+    }
+
+    function beginMemoryRound(isReplay) {
+      const isKids = state.audience === 'kids';
+      if (!isReplay) {
+        const baseSteps = isKids ? 2 : 4;
+        const levelOffset = state.startLevels.memory - 1;
+        const seqLen = baseSteps + levelOffset + (state.mem.round - 1);
+        const seq = [];
+        for (let i = 0; i < seqLen; i++) {
+          seq.push(Math.floor(Math.random() * 9));
+        }
+        state.mem.sequence = seq;
+        state.mem.retriesLeft = isKids ? 1 : 0;
+      }
+      state.mem.inputIndex = 0;
+      state.mem.phase = 'watch';
+      state.mem.litTile = -1;
+      state.mem.wrongTile = -1;
+      render();
+
+      const baseFlash = isKids ? 800 : 420;
+      const stepMs = Math.round(baseFlash * getPaceMultiplier());
+      const litMs = Math.round(stepMs * 0.65);
+
+      state.mem.sequence.forEach((tileIdx, idx) => {
+        setManagedTimeout(() => {
+          state.mem.litTile = tileIdx;
+          SoundEngine.playTile(tileIdx);
+          render();
+        }, 480 + idx * stepMs);
+
+        setManagedTimeout(() => {
+          state.mem.litTile = -1;
+          render();
+        }, 480 + idx * stepMs + litMs);
+      });
+
+      setManagedTimeout(() => {
+        state.mem.phase = 'input';
+        state.mem.litTile = -1;
+        state.mem.hintBanner = false;
+        render();
+      }, 480 + state.mem.sequence.length * stepMs + 140);
+    }
+
+    function tapMemoryTile(idx) {
+      if (state.activeGame !== 'memory' || state.gamePhase !== 'playing' || state.mem.phase !== 'input') return;
+      const expected = state.mem.sequence[state.mem.inputIndex];
+      if (idx === expected) {
+        state.mem.litTile = idx;
+        state.mem.inputIndex++;
+        SoundEngine.playTile(idx);
+        render();
+        setManagedTimeout(() => {
+          state.mem.litTile = -1;
+          render();
+        }, 180);
+
+        if (state.mem.inputIndex >= state.mem.sequence.length) {
+          if (state.mem.round >= state.mem.maxRounds) {
+            finishMiniGame('memory', true, state.mem.maxRounds, 35, `${state.mem.maxRounds} جولات كاملة`, `${state.mem.maxRounds}/${state.mem.maxRounds} Rounds`);
+          } else {
+            SoundEngine.playCorrect(state.mem.round);
+            triggerConfetti();
+            state.mem.round++;
+            state.mem.phase = 'watch';
+            render();
+            setManagedTimeout(() => beginMemoryRound(false), 650);
+          }
+        }
+      } else {
+        SoundEngine.playWrong();
+        state.mem.wrongTile = idx;
+        render();
+
+        // Forgiving 1-hint retry in Kids Mode
+        if (state.mem.retriesLeft > 0) {
+          state.mem.retriesLeft--;
+          state.mem.phase = 'watch';
+          state.mem.hintBanner = true;
+          render();
+          setManagedTimeout(() => {
+            state.mem.wrongTile = -1;
+            beginMemoryRound(true);
+          }, 700);
+          return;
+        }
+
+        const cleared = state.mem.round - 1;
+        const sparks = Math.max(10, cleared * 12);
+        setManagedTimeout(() => {
+          finishMiniGame('memory', cleared >= 1, cleared, sparks, `${cleared} جولات`, `${cleared} Rounds`);
+        }, 450);
+      }
+    }
+
+    // --- 2. COLOR TRICK (FOCUS) ---
+    function nextFocusQuestion() {
+      const isKids = state.audience === 'kids';
+      const pool = isKids ? COLOR_DEFS.slice(0, 3) : COLOR_DEFS;
+      const iIdx = Math.floor(Math.random() * pool.length);
+      let wIdx = iIdx;
+      if (!isKids) {
+        // True Stroop clash in Parents mode
+        wIdx = (iIdx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+      }
+      state.foc.inkColor = pool[iIdx].id;
+      state.foc.wordColor = pool[wIdx].id;
+
+      const baseSec = isKids ? 7.5 : 3.5;
+      const lvlFactor = Math.max(0.65, 1 - (state.startLevels.focus - 1) * 0.08);
+      const qTime = Number((baseSec * getPaceMultiplier() * lvlFactor).toFixed(1));
+      state.foc.timeLeft = qTime;
+      state.foc.maxTime = qTime;
+      state.foc.lastTickSec = Math.ceil(qTime);
+    }
+
+    function startFocusGame() {
+      clearAllGameTimers();
+      state.activeGame = 'focus';
+      state.gamePhase = 'playing';
+      const isKids = state.audience === 'kids';
+      state.foc = {
+        round: 1,
+        maxRounds: isKids ? 6 : 8,
+        score: 0,
+        combo: 0,
+        timeLeft: 7.5,
+        maxTime: 7.5,
+        lastTickSec: 99,
+        wordColor: 'red',
+        inkColor: 'blue',
+        shake: false,
+      };
+      nextFocusQuestion();
+      render();
+
+      if (state.timerEnabled) {
+        setManagedInterval(() => {
+          if (state.activeGame !== 'focus' || state.gamePhase !== 'playing') return;
+          state.foc.timeLeft = Math.max(0, Number((state.foc.timeLeft - 0.1).toFixed(1)));
+          const secCeil = Math.ceil(state.foc.timeLeft);
+          if (secCeil <= 2 && secCeil > 0 && secCeil < state.foc.lastTickSec) {
+            state.foc.lastTickSec = secCeil;
+            SoundEngine.playTick();
+          }
+          if (state.foc.timeLeft <= 0) {
+            SoundEngine.playWrong();
+            state.foc.combo = 0;
+            if (state.foc.round >= state.foc.maxRounds) {
+              const sparks = Math.max(10, state.foc.score * 5);
+              finishMiniGame('focus', state.foc.score >= Math.ceil(state.foc.maxRounds * 0.6), state.foc.score, sparks, `${state.foc.score}/${state.foc.maxRounds} صحيحة`, `${state.foc.score}/${state.foc.maxRounds} Correct`);
+            } else {
+              state.foc.round++;
+              nextFocusQuestion();
+              render();
+            }
+          } else {
+            render();
+          }
+        }, 100);
+      }
+    }
+
+    function answerFocus(colorId) {
+      if (state.activeGame !== 'focus' || state.gamePhase !== 'playing') return;
+      if (colorId === state.foc.inkColor) {
+        state.foc.score++;
+        state.foc.combo++;
+        SoundEngine.playCorrect(state.foc.combo);
+      } else {
+        state.foc.combo = 0;
+        state.foc.shake = true;
+        SoundEngine.playWrong();
+        setManagedTimeout(() => { state.foc.shake = false; render(); }, 300);
+      }
+
+      if (state.foc.round >= state.foc.maxRounds) {
+        const sparks = Math.max(10, state.foc.score * 5 + (state.foc.score === state.foc.maxRounds ? 10 : 0));
+        finishMiniGame('focus', state.foc.score >= Math.ceil(state.foc.maxRounds * 0.6), state.foc.score, sparks, `${state.foc.score}/${state.foc.maxRounds} صحيحة`, `${state.foc.score}/${state.foc.maxRounds} Correct`);
+      } else {
+        state.foc.round++;
+        nextFocusQuestion();
+        render();
+      }
+    }
+
+    // --- 3. QUICK POP (MATH SPEED) ---
+    function nextSpeedQuestion() {
+      const isKids = state.audience === 'kids';
+      const lvl = state.startLevels.speed;
+      let a, b, op, ans;
+
+      if (isKids) {
+        const useSub = Math.random() > 0.65;
+        const maxNum = 5 + lvl * 2;
+        a = 1 + Math.floor(Math.random() * maxNum);
+        b = 1 + Math.floor(Math.random() * Math.min(9, maxNum));
+        if (useSub && a < b) [a, b] = [b, a];
+        op = useSub ? '−' : '+';
+        ans = useSub ? a - b : a + b;
+      } else {
+        const r = Math.random();
+        if (r < 0.38) {
+          a = 3 + Math.floor(Math.random() * (6 + lvl));
+          b = 2 + Math.floor(Math.random() * (6 + lvl));
+          op = '×';
+          ans = a * b;
+        } else {
+          a = 12 + Math.floor(Math.random() * (18 + lvl * 5));
+          b = 6 + Math.floor(Math.random() * (14 + lvl * 3));
+          if (r >= 0.7 && a < b) [a, b] = [b, a];
+          op = r < 0.7 ? '+' : '−';
+          ans = op === '+' ? a + b : a - b;
+        }
+      }
+
+      const choiceCount = isKids ? 3 : 4;
+      const opts = new Set([ans]);
+      while (opts.size < choiceCount) {
+        const spread = isKids ? 4 : 6;
+        const offset = (Math.floor(Math.random() * spread) + 1) * (Math.random() > 0.5 ? 1 : -1);
+        const candidate = Math.max(0, ans + offset);
+        opts.add(candidate);
+      }
+
+      state.spd.question = `${a} ${op} ${b} = ?`;
+      state.spd.answer = ans;
+      state.spd.options = Array.from(opts).sort(() => Math.random() - 0.5);
+
+      const baseSec = isKids ? 9.0 : 5.0;
+      const lvlFactor = Math.max(0.65, 1 - (lvl - 1) * 0.08);
+      const qTime = Number((baseSec * getPaceMultiplier() * lvlFactor).toFixed(1));
+      state.spd.timeLeft = qTime;
+      state.spd.maxTime = qTime;
+      state.spd.lastTickSec = Math.ceil(qTime);
+    }
+
+    function startSpeedGame() {
+      clearAllGameTimers();
+      state.activeGame = 'speed';
+      state.gamePhase = 'playing';
+      const isKids = state.audience === 'kids';
+      state.spd = {
+        round: 1,
+        maxRounds: isKids ? 6 : 8,
+        score: 0,
+        combo: 0,
+        timeLeft: 9.0,
+        maxTime: 9.0,
+        lastTickSec: 99,
+        question: '',
+        answer: 0,
+        options: [],
+        shake: false,
+      };
+      nextSpeedQuestion();
+      render();
+
+      if (state.timerEnabled) {
+        setManagedInterval(() => {
+          if (state.activeGame !== 'speed' || state.gamePhase !== 'playing') return;
+          state.spd.timeLeft = Math.max(0, Number((state.spd.timeLeft - 0.1).toFixed(1)));
+          const secCeil = Math.ceil(state.spd.timeLeft);
+          if (secCeil <= 2 && secCeil > 0 && secCeil < state.spd.lastTickSec) {
+            state.spd.lastTickSec = secCeil;
+            SoundEngine.playTick();
+          }
+          if (state.spd.timeLeft <= 0) {
+            SoundEngine.playWrong();
+            state.spd.combo = 0;
+            if (state.spd.round >= state.spd.maxRounds) {
+              const sparks = Math.max(10, state.spd.score * 5);
+              finishMiniGame('speed', state.spd.score >= Math.ceil(state.spd.maxRounds * 0.6), state.spd.score, sparks, `${state.spd.score}/${state.spd.maxRounds} إجابات`, `${state.spd.score}/${state.spd.maxRounds} Solved`);
+            } else {
+              state.spd.round++;
+              nextSpeedQuestion();
+              render();
+            }
+          } else {
+            render();
+          }
+        }, 100);
+      }
+    }
+
+    function answerSpeed(val) {
+      if (state.activeGame !== 'speed' || state.gamePhase !== 'playing') return;
+      if (val === state.spd.answer) {
+        state.spd.score++;
+        state.spd.combo++;
+        SoundEngine.playCorrect(state.spd.combo);
+      } else {
+        state.spd.combo = 0;
+        state.spd.shake = true;
+        SoundEngine.playWrong();
+        setManagedTimeout(() => { state.spd.shake = false; render(); }, 300);
+      }
+
+      if (state.spd.round >= state.spd.maxRounds) {
+        const sparks = Math.max(10, state.spd.score * 5 + (state.spd.score === state.spd.maxRounds ? 10 : 0));
+        finishMiniGame('speed', state.spd.score >= Math.ceil(state.spd.maxRounds * 0.6), state.spd.score, sparks, `${state.spd.score}/${state.spd.maxRounds} إجابات`, `${state.spd.score}/${state.spd.maxRounds} Solved`);
+      } else {
+        state.spd.round++;
+        nextSpeedQuestion();
+        render();
+      }
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE STUDIO ACTIONS
+    // =========================================================================
+    window.actions = {
+      setMode(mode) {
+        SoundEngine.playTap();
+        clearAllGameTimers();
+        state.activeGame = null;
+        state.gamePhase = 'idle';
+        state.mode = mode;
+        render();
+      },
+      setAudience(tier) {
+        SoundEngine.playTap();
+        clearAllGameTimers();
+        state.activeGame = null;
+        state.gamePhase = 'idle';
+        state.audience = tier;
+        // Apply sensible presets automatically
+        if (tier === 'kids') {
+          state.pace = 'relaxed';
+          state.startLevels = { memory: 1, focus: 1, speed: 1 };
+        } else {
+          state.pace = 'balanced';
+          state.startLevels = { memory: 2, focus: 2, speed: 2 };
+        }
+        state.customSpeech = null;
+        render();
+      },
+      toggleAudienceQuick() {
+        actions.setAudience(state.audience === 'kids' ? 'parents' : 'kids');
+      },
+      setPace(p) {
+        SoundEngine.playTap();
+        state.pace = p;
+        render();
+      },
+      toggleTimer() {
+        SoundEngine.playTap();
+        state.timerEnabled = !state.timerEnabled;
+        render();
+      },
+      setStartLevel(game, lvl) {
+        SoundEngine.playTap();
+        state.startLevels[game] = Math.min(5, Math.max(1, lvl));
+        render();
+      },
+      toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        SoundEngine.enabled = state.soundEnabled;
+        if (state.soundEnabled) SoundEngine.playTap();
+        render();
+      },
+      setWorld(id) { SoundEngine.playTap(); state.world = id; render(); },
+      setAvatar(id) {
+        state.avatar = id;
+        state.customSpeech = null;
+        render();
+        setTimeout(() => actions.tapAvatar(), 40);
+      },
+      setLang(lang) {
+        SoundEngine.playTap();
+        state.lang = lang;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        state.customSpeech = null;
+        render();
+      },
+      setPlayTab(tab) {
+        SoundEngine.playTap();
+        clearAllGameTimers();
+        state.activeGame = null;
+        state.gamePhase = 'idle';
+        state.playTab = tab;
+        render();
+      },
+      setStatsTab(tab) { SoundEngine.playTap(); state.statsTab = tab; render(); },
+      setHistoryFilter(f) { SoundEngine.playTap(); state.historyFilter = f; render(); },
+      toggleTweaker() { SoundEngine.playTap(); state.tweakerOpen = !state.tweakerOpen; render(); },
+      toggleTokens() { SoundEngine.playTap(); state.tokensOpen = !state.tokensOpen; render(); },
+
+      tapAvatar() {
+        SoundEngine.playMascotChirp();
+        state.customSpeech = null;
+        const pool = state.audience === 'kids' ? t().cheersKids : t().cheersParents;
+        state.cheerIndex = (state.cheerIndex + 1) % pool.length;
+        state.avatarJumping = true;
+        render();
+        triggerAvatarSparkles();
+        setTimeout(() => { state.avatarJumping = false; render(); }, 520);
+      },
+
+      launchGame(game) {
+        SoundEngine.playTap();
+        state.mode = 'player';
+        state.playTab = 'play';
+        if (game === 'memory') startMemoryGame();
+        else if (game === 'focus') startFocusGame();
+        else if (game === 'speed') startSpeedGame();
+      },
+
+      exitGame() {
+        SoundEngine.playTap();
+        clearAllGameTimers();
+        state.activeGame = null;
+        state.gamePhase = 'idle';
+        render();
+      },
+
+      tapMemoryTile,
+      answerFocus,
+      answerSpeed,
+
+      playNextDaily() {
+        const order = ['memory', 'focus', 'speed'];
+        const next = order.find((g) => !state.progress.dailyDone[g]) || 'memory';
+        actions.launchGame(next);
+      },
+
+      claimDailyChest() {
+        if (state.progress.dailyChestClaimed) return;
+        const doneCount = Object.values(state.progress.dailyDone).filter(Boolean).length;
+        if (doneCount < 3) return;
+        state.progress.dailyChestClaimed = true;
+        state.progress.sparks += 50;
+        state.progress.streak += 1;
+        render();
+        triggerConfetti();
+        SoundEngine.playVictory();
+      },
+
+      resetDemo() {
+        SoundEngine.playTap();
+        clearAllGameTimers();
+        state.progress = createInitialProgress();
+        state.activeGame = null;
+        state.gamePhase = 'idle';
+        render();
+      },
+
+      copyFlutterTokens() {
+        SoundEngine.playTap();
+        const w = getWorld();
+        const snippet = [
+          `// MindSproutThemeExtension — World: ${w.nameEn} | Avatar: ${state.avatar}`,
+          `// Audience: ${state.audience} | Pace: ${state.pace} | Timer: ${state.timerEnabled ? 'ON' : 'ZEN'}`,
+          `skyTop: Color(0xFF${w.player.skyTop.slice(1)}),`,
+          `skyBottom: Color(0xFF${w.player.skyBottom.slice(1)}),`,
+          `hillFar: Color(0xFF${w.player.hillFar.slice(1)}),`,
+          `hillNear: Color(0xFF${w.player.hillNear.slice(1)}),`,
+          `surfaceCard: Color(0xEDFFFFFF), // 93% frosted white`,
+          `primary: Color(0xFF${w.player.primary.slice(1)}),`,
+          `sparkGold: Color(0xFF${w.player.gold.slice(1)}),`,
+          `cardRadius: ${w.player.cardRadius}.0,`,
+          `buttonHeight: ${w.player.buttonHeight}.0,`,
+          `statsPrimary: Color(0xFF${w.stats.primary.slice(1)}),`,
+          `typography: '${state.lang === 'ar' ? 'Readex Pro' : 'Fredoka'}',`,
+        ].join('\n');
+        copyToClipboard(snippet);
+        state.copiedTokens = true;
+        render();
+        setTimeout(() => { state.copiedTokens = false; render(); }, 2000);
+      },
+    };
+
+    // =========================================================================
+    // 9. FULL-PAGE SEAMLESS ILLUSTRATED BACKDROP
+    // =========================================================================
+    function renderPlayerBackdrop(tk, tab) {
+      const mood = tk.moods[tab] || tk.moods.play;
+      const showMoon = tk.isNight || tab === 'badges';
+
+      return `
+        <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden"
+          style="background: linear-gradient(180deg, ${mood.top} 0%, ${mood.mid} 45%, ${mood.bottom} 100%);">
+          <svg class="w-full h-full" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${showMoon ? `
+              <g class="anim-sun">
+                <circle cx="322" cy="108" r="38" fill="#FEF08A" fill-opacity="0.24"/>
+                <path d="M326 84C313 84 303 94 303 107C303 120 313 130 326 130C333 130 339 127 343 122C339 123 335 123 331 121C321 117 316 105 320 95C322 90 325 86 330 84C329 84 327 84 326 84Z" fill="#FEF08A"/>
+              </g>
+              <path class="anim-twinkle" d="M68 118L70.5 124L76.5 126.5L70.5 129L68 135L65.5 129L59.5 126.5L65.5 124Z" fill="#FEF08A"/>
+              <path class="anim-twinkle" style="animation-delay:0.8s" d="M185 88L187 93L192 95L187 97L185 102L183 97L178 95L183 93Z" fill="#FFFFFF"/>
+              <path class="anim-twinkle" style="animation-delay:1.5s" d="M255 150L257 154L261 156L257 158L255 162L253 158L249 156L253 154Z" fill="#FEF08A"/>
+            ` : `
+              <g class="anim-sun">
+                <circle cx="325" cy="102" r="44" fill="${tk.sunColor}" fill-opacity="0.20"/>
+                <circle cx="325" cy="102" r="28" fill="${tk.sunColor}" fill-opacity="0.94"/>
+                <circle cx="318" cy="99" r="2.2" fill="#92400E" fill-opacity="0.7"/>
+                <circle cx="332" cy="99" r="2.2" fill="#92400E" fill-opacity="0.7"/>
+                <path d="M320 106C322 109 328 109 330 106" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-opacity="0.7"/>
+              </g>
+            `}
+
+            <g class="anim-cloud-1">
+              <path d="M20 142C20 132 28 125 38 126C42 116 56 112 66 119C75 115 88 121 89 132C97 133 102 139 102 146C102 154 95 159 86 159H32C25 159 20 152 20 142Z" fill="#FFFFFF" fill-opacity="${tk.isNight ? '0.22' : '0.78'}"/>
+            </g>
+            <g class="anim-cloud-2">
+              <path d="M250 225C250 217 257 211 265 212C269 203 281 200 290 206C298 202 309 208 310 217C316 218 321 223 321 229C321 236 315 240 307 240H261C254 240 250 233 250 225Z" fill="#FFFFFF" fill-opacity="${tk.isNight ? '0.18' : '0.62'}"/>
+            </g>
+
+            <path class="anim-twinkle" d="M360 330L362 335L367 337L362 339L360 344L358 339L353 337L358 335Z" fill="#FBBF24" fill-opacity="0.75"/>
+            <path class="anim-twinkle" style="animation-delay:1.2s" d="M24 510L26 515L31 517L26 519L24 524L22 519L17 517L22 515Z" fill="#FBBF24" fill-opacity="0.7"/>
+
+            <path d="M0 575Q115 510 230 560T390 540V844H0Z" fill="${mood.hillFar}" fill-opacity="0.50"/>
+            <path d="M0 665Q140 605 275 655T390 640V844H0Z" fill="${mood.hillNear}" fill-opacity="0.58"/>
+            <path d="M0 745Q160 700 310 740T390 730V844H0Z" fill="${mood.hillNear}" fill-opacity="0.76"/>
+
+            <!-- Wildflowers along lower hills -->
+            <g opacity="${tk.isNight ? '0.45' : '0.8'}">
+              <circle cx="34" cy="738" r="5" fill="#FFFFFF"/>
+              <circle cx="34" cy="738" r="2.2" fill="#FBBF24"/>
+              <circle cx="358" cy="712" r="5.5" fill="#FFE4E6"/>
+              <circle cx="358" cy="712" r="2.4" fill="#FB7185"/>
+              <circle cx="62" cy="790" r="4.5" fill="#FEF08A"/>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MINI-GAME SCREENS RENDERER
+    // =========================================================================
+    function renderActiveMiniGame(tk, copy) {
+      const isKids = state.audience === 'kids';
+
+      if (state.gamePhase === 'result' && state.lastResult) {
+        const res = state.lastResult;
+        return `
+          <div class="pt-4 flex flex-col items-center text-center">
+            <div class="anim-mascot-jump drop-shadow-md">${getAvatarSvg(state.avatar, 110)}</div>
+            <div class="w-full mt-3 p-5 game-card-float border-2 space-y-3" style="border-color:${tk.gold}; border-bottom-color:${tk.goldDark}; border-radius:${tk.cardRadius}px;">
+              <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700">
+                ${res.audience === 'kids' ? `🧒 ${copy.kidsLabel}` : `🧠 ${copy.parentsLabel}`}
+              </div>
+              <div class="text-xl font-extrabold" style="color:${tk.textPrimary};">${res.won ? copy.resultTitle : copy.resultNiceTry}</div>
+              <div class="text-sm font-bold" style="color:${tk.textMuted};">${copy.games[res.game].title} • ${state.lang === 'ar' ? res.summaryAr : res.summaryEn}</div>
+              <div class="inline-block px-4 py-2 rounded-full text-base font-extrabold" style="background:${tk.goldSoft}; color:${tk.goldDark};">
+                ${copy.earnedSparks(res.sparksEarned)}
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="actions.launchGame('${res.game}')"
+                  class="py-3 text-white font-extrabold text-sm btn-squishy"
+                  style="background:${tk.primary}; border-bottom-color:${tk.primaryDark}; border-radius:${tk.buttonRadius}px;">
+                  ${copy.playAgain}
+                </button>
+                <button onclick="actions.exitGame()"
+                  class="py-3 font-extrabold text-sm btn-squishy bg-slate-100 text-slate-800"
+                  style="border-bottom-color:#CBD5E1; border-radius:${tk.buttonRadius}px;">
+                  ${copy.doneBtn}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const gameInfo = copy.games[state.activeGame];
+      let gameBoardHtml = '';
+
+      if (state.activeGame === 'memory') {
+        const m = state.mem;
+        gameBoardHtml = `
+          <div class="p-4 game-card-float border-2 text-center" style="border-color:${tk.border}; border-bottom-color:${tk.cardLip}; border-radius:${tk.cardRadius}px;">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-2">
+              <span class="px-3 py-1 rounded-full" style="background:${tk.primarySoft}; color:${tk.primary};">${copy.memoryRound(m.round, m.maxRounds)}</span>
+              <span style="color:${tk.textMuted};">${m.phase === 'watch' ? copy.memoryWatch : copy.memoryTurn}</span>
+            </div>
+            ${m.hintBanner ? `<div class="mb-2 py-1.5 px-3 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800">${copy.memoryRetryHint}</div>` : ''}
+            <div class="grid grid-cols-3 gap-3 max-w-[260px] mx-auto my-3">
+              ${Array.from({ length: 9 }).map((_, idx) => {
+                const isLit = m.litTile === idx;
+                const isWrong = m.wrongTile === idx;
+                const bg = isWrong ? '#EF4444' : (isLit ? '#FBBF24' : '#F1F5F9');
+                const lip = isWrong ? '#B91C1C' : (isLit ? '#D97706' : '#CBD5E1');
+                return `
+                  <button onclick="actions.tapMemoryTile(${idx})" ${m.phase !== 'input' ? 'disabled' : ''}
+                    class="h-20 rounded-2xl btn-squishy flex items-center justify-center text-2xl transition-all"
+                    style="background:${bg}; border-bottom-color:${lip}; box-shadow:${isLit ? '0 0 18px rgba(251,191,36,0.75)' : 'none'};">
+                    ${isLit ? '✨' : (isWrong ? '✕' : '')}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.activeGame === 'focus') {
+        const f = state.foc;
+        const pool = isKids ? COLOR_DEFS.slice(0, 3) : COLOR_DEFS;
+        const inkDef = COLOR_DEFS.find((c) => c.id === f.inkColor);
+        const pct = state.timerEnabled ? Math.max(0, Math.round((f.timeLeft / f.maxTime) * 100)) : 100;
+        gameBoardHtml = `
+          <div class="p-4 game-card-float border-2 text-center ${f.shake ? 'animate-shake' : ''}" style="border-color:${tk.border}; border-bottom-color:${tk.cardLip}; border-radius:${tk.cardRadius}px;">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-2">
+              <span class="px-2.5 py-1 rounded-full" style="background:${tk.primarySoft}; color:${tk.primary};">${copy.focusRound(f.round, f.maxRounds)}</span>
+              ${f.combo >= 2 ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${copy.comboLabel(f.combo)}</span>` : ''}
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${state.timerEnabled ? `⏱️ ${copy.timeLeft(f.timeLeft)}` : copy.zenBadge}</span>
+            </div>
+            ${state.timerEnabled ? `
+              <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden mb-4">
+                <div class="h-full rounded-full transition-all duration-100" style="width:${pct}%; background:${f.timeLeft <= 2 ? '#EF4444' : tk.primary};"></div>
+              </div>
+            ` : '<div class="h-2"></div>'}
+            <div class="text-xs font-bold mb-1" style="color:${tk.textMuted};">${isKids ? copy.focusPromptKids : copy.focusPromptParents}</div>
+            <div class="py-5 text-4xl font-extrabold tracking-wide flex items-center justify-center gap-2" style="color:${inkDef.hex};">
+              ${isKids ? `<span>${inkDef.emoji}</span>` : ''}
+              <span>${copy.colors[f.wordColor]}</span>
+            </div>
+            <div class="grid ${isKids ? 'grid-cols-1 gap-2.5' : 'grid-cols-2 gap-3'} mt-3">
+              ${pool.map((c) => `
+                <button onclick="actions.answerFocus('${c.id}')"
+                  class="py-3.5 text-white font-extrabold text-sm btn-squishy flex items-center justify-center gap-2"
+                  style="background:${c.hex}; border-bottom-color:${c.dark}; border-radius:18px;">
+                  ${isKids ? `<span class="text-lg">${c.emoji}</span>` : ''}
+                  <span>${copy.colors[c.id]}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.activeGame === 'speed') {
+        const s = state.spd;
+        const pct = state.timerEnabled ? Math.max(0, Math.round((s.timeLeft / s.maxTime) * 100)) : 100;
+        gameBoardHtml = `
+          <div class="p-4 game-card-float border-2 text-center ${s.shake ? 'animate-shake' : ''}" style="border-color:${tk.border}; border-bottom-color:${tk.cardLip}; border-radius:${tk.cardRadius}px;">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-2">
+              <span class="px-2.5 py-1 rounded-full" style="background:${tk.leafSoft}; color:${tk.leafDark};">${copy.focusRound(s.round, s.maxRounds)}</span>
+              ${s.combo >= 2 ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${copy.comboLabel(s.combo)}</span>` : ''}
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${state.timerEnabled ? `⏱️ ${copy.timeLeft(s.timeLeft)}` : copy.zenBadge}</span>
+            </div>
+            ${state.timerEnabled ? `
+              <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden mb-4">
+                <div class="h-full rounded-full transition-all duration-100" style="width:${pct}%; background:${s.timeLeft <= 2 ? '#EF4444' : tk.gold};"></div>
+              </div>
+            ` : '<div class="h-2"></div>'}
+            <div class="py-6 text-4xl font-extrabold" dir="ltr" style="color:${tk.textPrimary};">
+              ${s.question}
+            </div>
+            <div class="grid ${isKids ? 'grid-cols-3' : 'grid-cols-2'} gap-3 mt-3" dir="ltr">
+              ${s.options.map((opt) => `
+                <button onclick="actions.answerSpeed(${opt})"
+                  class="py-4 text-white font-extrabold text-xl btn-squishy"
+                  style="background:${tk.primary}; border-bottom-color:${tk.primaryDark}; border-radius:18px;">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex items-center justify-between mb-3 pt-1">
+          <button onclick="actions.exitGame()" class="px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md text-xs font-extrabold text-slate-800 shadow-xs">
+            ← ${copy.backBtn}
+          </button>
+          <span class="px-3 py-1 rounded-full bg-white/85 backdrop-blur-md text-xs font-extrabold" style="color:${tk.textPrimary};">${gameInfo.title}</span>
+        </div>
+        ${gameBoardHtml}
+      `;
+    }
+
+    // =========================================================================
+    // 11. PLAYER MODE RENDERER
+    // =========================================================================
+    function renderPlayerMode(tk, copy) {
+      const p = state.progress;
+      const isKids = state.audience === 'kids';
+      const brainScore = getBrainScore();
+      const cheerPool = isKids ? copy.cheersKids : copy.cheersParents;
+      const speech = state.customSpeech || cheerPool[state.cheerIndex % cheerPool.length];
+
+      let bodyHtml = '';
+
+      if (state.activeGame) {
+        bodyHtml = renderActiveMiniGame(tk, copy);
+      } else if (state.playTab === 'play') {
+        bodyHtml = `
+          <!-- Avatar Sitting Directly in the Open Sky -->
+          <div class="flex items-center gap-3 pt-1 pb-2 px-1">
+            <div id="avatar-sparkle-host" onclick="actions.tapAvatar()" class="relative shrink-0 drop-shadow-md ${state.avatarJumping ? 'anim-mascot-jump' : 'anim-mascot'}" title="Tap me!">
+              ${getAvatarSvg(state.avatar, 94)}
+            </div>
+            <div onclick="actions.tapAvatar()" class="flex-1 p-3.5 game-card-float border-2 cursor-pointer" style="border-color:${tk.border}; border-bottom-color:${tk.cardLip}; border-radius:22px;">
+              <div class="text-[13px] font-extrabold leading-snug" style="color:${tk.textPrimary};">${speech}</div>
+            </div>
+          </div>
+
+          <!-- Compact Brain Spark Jar Card -->
+          <div class="mt-2 p-3.5 game-card-float border-2 flex items-center gap-3" style="border-color:${tk.border}; border-bottom-color:${tk.cardLip}; border-radius:${tk.cardRadius}px;">
+            <div class="shrink-0">${getSparkJarSvg(p.sparks, 300)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline justify-between">
+                <span class="text-xs font-bold" style="color:${tk.textMuted};">${copy.jarTitle}</span>
+                <span class="text-2xl font-extrabold" style="color:${tk.goldDark};">${p.sparks} ⚡</span>
+              </div>
+              <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background:${tk.primarySoft}; color:${tk.primary};">
+                  🧠 ${copy.brainScoreLabel}: ${brainScore}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background:${tk.goldSoft}; color:${tk.goldDark};">
+                  ${copy.streakLabel(p.streak)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Playable Mini-Game Cards -->
+          <div class="mt-4 space-y-3.5">
+            ${['memory', 'focus', 'speed'].map((gKey) => {
+              const g = copy.games[gKey];
+              const doneToday = p.dailyDone[gKey];
+              const bestVal = p.bestScores[state.audience][gKey];
+              return `
+                <div class="p-3.5 game-card-float border-2" style="border-color:${tk.border}; border-bottom-color:${tk.cardLip}; border-radius:${tk.cardRadius}px;">
+                  <div class="flex items-center gap-3">
+                    <div class="shrink-0">${getGameIconSvg(gKey, 64)}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-1">
+                        <div class="text-base font-extrabold truncate" style="color:${tk.textPrimary};">${g.title}</div>
+                        ${doneToday ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full" style="background:${tk.leafSoft}; color:${tk.leafDark};">✓</span>` : ''}
+                      </div>
+                      <div class="text-[11px] font-medium mt-0.5 leading-snug" style="color:${tk.textMuted};">${isKids ? g.descKids : g.descParents}</div>
+                      <div class="mt-1.5 flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background:${tk.accentSoft}; color:${tk.accent};">${g.skill}</span>
+                        <span class="text-[11px] font-bold" style="color:${tk.textMuted};">${copy.bestLabel}: ${bestVal}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button onclick="actions.launchGame('${gKey}')"
+                    class="w-full mt-3 min-h-[48px] px-4 text-white font-extrabold text-sm btn-squishy"
+                    style="background:${tk.primary}; border-bottom-color:${tk.primaryDark}; border-radius:${tk.buttonRadius}px;">
+                    ${copy.playNow}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.playTab === 'daily') {
+        const doneCount = Object.values(p.dailyDone).filter(Boolean).length;
+        const pct = Math.round((doneCount / 3) * 100);
+        bodyHtml = `
+          <div class="mt-1 p-4 game-card-float border-2 space-y-3" style="border-color:${tk.border}; border-bottom-color:${tk.cardLip}; border-radius:${tk.cardRadius}px;">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-base font-extrabold" style="color:${tk.textPrimary};">${copy.dailyTitle}</div>
+                <div class="text-xs mt-0.5" style="color:${tk.textMuted};">${copy.dailySub}</div>
+              </div>
+              <span class="text-2xl">🎯</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-extrabold mb-1" style="color:${tk.primary};">
+                <span>${copy.dailyProgress(doneCount)}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="h-3.5 w-full rounded-full bg-slate-100 overflow-hidden border border-slate-200">
+                <div class="h-full rounded-full transition-all" style="width:${pct}%; background: linear-gradient(90deg, #FB7185, #FBBF24, #34D399);"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              ${['memory', 'focus', 'speed'].map((gKey) => {
+                const done = p.dailyDone[gKey];
+                return `
+                  <div onclick="actions.launchGame('${gKey}')" class="p-2.5 rounded-2xl border flex items-center justify-between cursor-pointer hover:bg-slate-50" style="border-color:${done ? tk.leaf : '#E2E8F0'}; background:${done ? tk.leafSoft : '#FFFFFF'};">
+                    <div class="flex items-center gap-2.5">
+                      ${getGameIconSvg(gKey, 38)}
+                      <div>
+                        <div class="text-xs font-extrabold" style="color:${tk.textPrimary};">${copy.games[gKey].title}</div>
+                        <div class="text-[10px] font-bold" style="color:${tk.textMuted};">${copy.games[gKey].skill}</div>
+                      </div>
+                    </div>
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold" style="background:${done ? tk.leaf : '#E2E8F0'}; color:${done ? '#fff' : '#64748B'};">
+                      ${done ? '✓' : '▶'}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${doneCount === 3 ? `
+              <button onclick="actions.claimDailyChest()" ${p.dailyChestClaimed ? 'disabled' : ''}
+                class="w-full py-3.5 font-extrabold text-sm btn-squishy text-slate-900"
+                style="background:${p.dailyChestClaimed ? '#CBD5E1' : tk.gold}; border-bottom-color:${p.dailyChestClaimed ? '#94A3B8' : tk.goldDark}; border-radius:${tk.buttonRadius}px;">
+                ${p.dailyChestClaimed ? copy.chestClaimed : copy.claimChest}
+              </button>
+            ` : `
+              <button onclick="actions.playNextDaily()"
+                class="w-full py-3.5 text-white font-extrabold text-sm btn-squishy"
+                style="background:${tk.primary}; border-bottom-color:${tk.primaryDark}; border-radius:${tk.buttonRadius}px;">
+                ${copy.playNext}
+              </button>
+            `}
+          </div>
+        `;
+      } else {
+        // Badges Tab
+        const badges = [
+          { icon: '💡', ar: 'شرارة الذاكرة', en: 'Memory Spark', unlocked: p.skills.memory >= 70 },
+          { icon: '🎯', ar: 'تركيز ليزر', en: 'Laser Focus', unlocked: p.skills.focus >= 70 },
+          { icon: '⚡', ar: 'سريع البديهة', en: 'Speed Wiz', unlocked: p.skills.speed >= 75 },
+          { icon: '🔥', ar: '٣ أيام متواصلة', en: '3-Day Streak', unlocked: p.streak >= 3 },
+          { icon: '🎁', ar: 'بطل اليوم', en: 'Daily Champ', unlocked: Object.values(p.dailyDone).every(Boolean) },
+          { icon: '🧠', ar: 'عبقري العائلة', en: 'Family Genius', unlocked: p.sparks >= 200 },
+        ];
+        bodyHtml = `
+          <div class="pt-2 pb-3 flex flex-col items-center text-center">
+            <div class="inline-flex items-center gap-1 px-3.5 py-1 rounded-full text-xs font-extrabold bg-white/85 shadow-sm mb-3" style="color:${tk.goldDark};">
+              ${copy.streakLabel(p.streak)}
+            </div>
+            <div class="transform scale-125 my-2 drop-shadow-md">${getSparkJarSvg(p.sparks, 300)}</div>
+            <div class="text-3xl font-extrabold mt-3" style="color:${tk.hudText};">${p.sparks} ⚡</div>
+          </div>
+
+          <div class="mt-2 p-4 game-card-float border-2" style="border-color:${tk.border}; border-bottom-color:${tk.cardLip}; border-radius:${tk.cardRadius}px;">
+            <div class="text-sm font-extrabold mb-3" style="color:${tk.textPrimary};">${copy.badgesTitle}</div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              ${badges.map((b) => `
+                <div class="p-2.5 rounded-2xl border ${b.unlocked ? '' : 'opacity-45 grayscale'}" style="background:${b.unlocked ? tk.goldSoft : '#F1F5F9'}; border-color:${b.unlocked ? tk.gold : '#E2E8F0'};">
+                  <div class="text-2xl">${b.icon}</div>
+                  <div class="text-[10px] font-extrabold mt-1 leading-tight" style="color:${tk.textPrimary};">${state.lang === 'ar' ? b.ar : b.en}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="text-sm font-extrabold mb-2 px-1" style="color:${tk.hudText};">${copy.recentWins}</div>
+            <div class="space-y-2">
+              ${p.sessions.slice(0, 4).map((s) => `
+                <div class="p-3 game-card-float border-2 flex items-center justify-between" style="border-color:${tk.border}; border-bottom-color:${tk.cardLip}; border-radius:20px;">
+                  <div class="flex items-center gap-2.5">
+                    ${getGameIconSvg(s.game, 38)}
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-extrabold" style="color:${tk.textPrimary};">${copy.games[s.game].title}</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">${s.audience === 'kids' ? '🧒' : '🧠'}</span>
+                      </div>
+                      <div class="text-[10px] font-semibold" style="color:${tk.textMuted};">${state.lang === 'ar' ? s.scoreTextAr : s.scoreTextEn} • ${state.lang === 'ar' ? s.timeAr : s.timeEn}</div>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold" style="background:${tk.goldSoft}; color:${tk.goldDark};">+${s.sparks} ⚡</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <!-- FULL-PAGE SEAMLESS ILLUSTRATED BACKDROP -->
+        ${renderPlayerBackdrop(tk, state.playTab)}
+
+        <!-- Transparent Floating Top Status & HUD Bar -->
+        <div class="relative z-10 shrink-0 px-5 pt-3 pb-2">
+          <div class="flex items-center justify-between text-[11px] font-bold mb-2" style="color:${tk.hudText}; opacity:0.85;">
+            <span>9:41</span>
+            <div class="w-24 h-5 bg-slate-900/90 rounded-full"></div>
+            <span>5G 🔋</span>
+          </div>
+          <div class="flex items-center justify-between gap-1.5">
+            <!-- Quick Kids / Parents Pill Badge -->
+            <button onclick="actions.toggleAudienceQuick()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/88 backdrop-blur-md shadow-xs border border-white/80 text-[11px] font-extrabold text-slate-900">
+              <span>${isKids ? '🧒' : '🧠'}</span>
+              <span>${isKids ? copy.kidsLabel : copy.parentsLabel}</span>
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="actions.toggleSound()" title="Sound Toggle"
+                class="w-8 h-8 rounded-full bg-white/85 backdrop-blur-md shadow-xs border border-white/80 flex items-center justify-center text-xs hover:bg-white transition">
+                ${state.soundEnabled ? '🔊' : '🔇'}
+              </button>
+              <button onclick="actions.setMode('stats')" title="Stats Mode"
+                class="w-8 h-8 rounded-full bg-white/85 backdrop-blur-md shadow-xs border border-white/80 flex items-center justify-center text-xs hover:bg-white transition">
+                📊
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transparent Scrollable Foreground Floating Over the Backdrop -->
+        <div class="relative z-10 flex-1 overflow-y-auto px-4 pb-28 phone-scroll bg-transparent">
+          ${bodyHtml}
+        </div>
+
+        <!-- Floating Pill 3-Tab Bottom Navigation -->
+        <nav class="absolute bottom-3.5 inset-x-3.5 z-20 p-1.5 bg-white/92 backdrop-blur-md shadow-xl border-2 flex items-center justify-around"
+          style="border-color:${tk.border}; border-radius:28px;">
+          ${['play', 'daily', 'badges'].map((tab) => {
+            const active = state.playTab === tab && !state.activeGame;
+            return `
+              <button onclick="actions.setPlayTab('${tab}')"
+                class="flex-1 py-2 px-2 rounded-2xl flex flex-col items-center gap-1 transition"
+                style="background:${active ? tk.primarySoft : 'transparent'};">
+                ${getPlayNavIcon(tab, active, tk.primary)}
+                <span class="text-xs font-extrabold" style="color:${active ? tk.primary : '#94A3B8'};">${copy.playTabs[tab]}</span>
+              </button>
+            `;
+          }).join('')}
+        </nav>
+      `;
+    }
+
+    // =========================================================================
+    // 12. STATS MODE RENDERER (CALM, CRISP DASHBOARD + DIFFICULTY TWEAKER)
+    // =========================================================================
+    function renderDifficultyTweakerContent(tk, copy) {
+      return `
+        <div class="space-y-3.5">
+          <!-- Audience Preset -->
+          <div>
+            <div class="text-[11px] font-bold mb-1.5" style="color:${tk.textMuted};">${copy.audienceHeading}</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="actions.setAudience('kids')" class="py-2 px-2 rounded-xl text-xs font-extrabold border"
+                style="background:${state.audience === 'kids' ? '#FEF3C7' : '#fff'}; color:${state.audience === 'kids' ? '#B45309' : tk.textMuted}; border-color:${state.audience === 'kids' ? '#F59E0B' : tk.border};">
+                🧒 ${copy.kidsLabel}
+              </button>
+              <button onclick="actions.setAudience('parents')" class="py-2 px-2 rounded-xl text-xs font-extrabold border"
+                style="background:${state.audience === 'parents' ? tk.primarySoft : '#fff'}; color:${state.audience === 'parents' ? tk.primary : tk.textMuted}; border-color:${state.audience === 'parents' ? tk.primary : tk.border};">
+                🧠 ${copy.parentsLabel}
+              </button>
+            </div>
+          </div>
+
+          <!-- Pace Multiplier -->
+          <div>
+            <div class="text-[11px] font-bold mb-1.5" style="color:${tk.textMuted};">${copy.paceLabel}</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${['relaxed', 'balanced', 'turbo'].map((pKey) => {
+                const active = state.pace === pKey;
+                return `
+                  <button onclick="actions.setPace('${pKey}')" class="py-1.5 rounded-xl text-[11px] font-bold border"
+                    style="background:${active ? tk.primary : '#fff'}; color:${active ? '#fff' : tk.textMuted}; border-color:${active ? tk.primary : tk.border};">
+                    ${copy.paces[pKey]}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Timer Toggle -->
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border" style="border-color:${tk.border};">
+            <span class="text-xs font-bold" style="color:${tk.textPrimary};">${copy.timerLabel}</span>
+            <button onclick="actions.toggleTimer()" class="px-3 py-1 rounded-lg text-[11px] font-extrabold border"
+              style="background:${state.timerEnabled ? tk.primarySoft : '#ECFDF5'}; color:${state.timerEnabled ? tk.primary : '#047857'}; border-color:${tk.border};">
+              ${state.timerEnabled ? copy.timerOn : copy.timerZen}
+            </button>
+          </div>
+
+          <!-- Starting Level (1-5) per game -->
+          <div>
+            <div class="text-[11px] font-bold mb-1.5" style="color:${tk.textMuted};">${copy.startLevelLabel}</div>
+            <div class="space-y-2">
+              ${['memory', 'focus', 'speed'].map((gKey) => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border" style="border-color:${tk.border};">
+                  <span class="text-xs font-bold" style="color:${tk.textPrimary};">${copy.games[gKey].title}</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="actions.setStartLevel('${gKey}', ${state.startLevels[gKey] - 1})" class="w-6 h-6 rounded-lg bg-white border font-bold text-xs text-slate-700">−</button>
+                    <span class="w-5 text-center text-xs font-extrabold" style="color:${tk.primary};">${state.startLevels[gKey]}</span>
+                    <button onclick="actions.setStartLevel('${gKey}', ${state.startLevels[gKey] + 1})" class="w-6 h-6 rounded-lg bg-white border font-bold text-xs text-slate-700">+</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStatsMode(tk, copy) {
+      const p = state.progress;
+      const brainScore = getBrainScore();
+      let bodyHtml = '';
+
+      if (state.statsTab === 'overview') {
+        bodyHtml = `
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <div class="p-3 bg-white border rounded-2xl text-center" style="border-color:${tk.border};">
+              <div class="text-lg font-extrabold" style="color:${tk.primary};">${brainScore}</div>
+              <div class="text-[10px] font-semibold" style="color:${tk.textMuted};">${copy.kpiBrain}</div>
+            </div>
+            <div class="p-3 bg-white border rounded-2xl text-center" style="border-color:${tk.border};">
+              <div class="text-lg font-extrabold" style="color:${tk.warning};">${p.sparks} ⚡</div>
+              <div class="text-[10px] font-semibold" style="color:${tk.textMuted};">${copy.kpiSparks}</div>
+            </div>
+            <div class="p-3 bg-white border rounded-2xl text-center" style="border-color:${tk.border};">
+              <div class="text-lg font-extrabold" style="color:${tk.success};">${p.streak} 🔥</div>
+              <div class="text-[10px] font-semibold" style="color:${tk.textMuted};">${copy.kpiStreak}</div>
+            </div>
+          </div>
+
+          <div class="p-4 bg-white border mb-4 space-y-3" style="border-color:${tk.border}; border-radius:${tk.cardRadius}px;">
+            <div class="text-xs font-extrabold" style="color:${tk.textPrimary};">${copy.breakdownTitle}</div>
+            ${['memory', 'focus', 'speed'].map((k) => {
+              const val = p.skills[k];
+              const barColor = k === 'memory' ? '#8B5CF6' : (k === 'focus' ? '#EC4899' : '#F59E0B');
+              return `
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span style="color:${tk.textPrimary};">${copy.games[k].skill}</span>
+                    <span style="color:${barColor};">${val}/100</span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full" style="width:${val}%; background:${barColor};"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Separate Kids vs Parents Best Scores -->
+          <div class="p-4 bg-white border space-y-2.5" style="border-color:${tk.border}; border-radius:${tk.cardRadius}px;">
+            <div class="text-xs font-extrabold" style="color:${tk.textPrimary};">${copy.bestByTierTitle}</div>
+            ${['memory', 'focus', 'speed'].map((k) => `
+              <div class="flex items-center justify-between text-xs py-1.5 border-b last:border-b-0" style="border-color:${tk.border};">
+                <span class="font-bold" style="color:${tk.textPrimary};">${copy.games[k].title}</span>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 font-bold text-[11px]">🧒 ${p.bestScores.kids[k]}</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 font-bold text-[11px]">🧠 ${p.bestScores.parents[k]}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.statsTab === 'tweaker') {
+        bodyHtml = `
+          <div class="p-4 bg-white border space-y-4" style="border-color:${tk.border}; border-radius:${tk.cardRadius}px;">
+            <div class="text-sm font-extrabold" style="color:${tk.textPrimary};">${copy.tweakerHeading}</div>
+            ${renderDifficultyTweakerContent(tk, copy)}
+            <button onclick="actions.resetDemo()" class="w-full py-2.5 text-xs font-bold btn-crisp bg-red-50 text-red-600" style="border-color:#FECACA; border-radius:${tk.buttonRadius}px;">
+              ${copy.resetBtn}
+            </button>
+          </div>
+        `;
+      } else {
+        const filtered = p.sessions.filter((s) => state.historyFilter === 'all' || s.audience === state.historyFilter);
+        bodyHtml = `
+          <div class="flex gap-1.5 mb-3">
+            ${['all', 'kids', 'parents'].map((f) => {
+              const active = state.historyFilter === f;
+              const lbl = f === 'all' ? copy.filterAll : (f === 'kids' ? `🧒 ${copy.kidsLabel}` : `🧠 ${copy.parentsLabel}`);
+              return `<button onclick="actions.setHistoryFilter('${f}')" class="px-3 py-1 rounded-full text-xs font-bold border" style="background:${active ? tk.primary : '#fff'}; color:${active ? '#fff' : tk.textMuted}; border-color:${active ? tk.primary : tk.border};">${lbl}</button>`;
+            }).join('')}
+          </div>
+          <div class="space-y-2">
+            ${filtered.length === 0 ? `
+              <div class="p-4 bg-white border text-center text-xs" style="border-color:${tk.border}; color:${tk.textMuted}; border-radius:${tk.cardRadius}px;">${copy.noSessions}</div>
+            ` : filtered.map((s) => `
+              <div class="p-3 bg-white border flex items-center justify-between" style="border-color:${tk.border}; border-radius:${tk.cardRadius}px;">
+                <div class="flex items-center gap-2.5">
+                  ${getGameIconSvg(s.game, 36)}
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold" style="color:${tk.textPrimary};">${copy.games[s.game].title}</span>
+                      <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">${s.audience === 'kids' ? '🧒' : '🧠'}</span>
+                    </div>
+                    <div class="text-[10px]" style="color:${tk.textMuted};">${state.lang === 'ar' ? s.scoreTextAr : s.scoreTextEn} • ${state.lang === 'ar' ? s.timeAr : s.timeEn}</div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold" style="color:${tk.success};">+${s.sparks} ⚡</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="shrink-0 bg-white border-b px-5 pt-3 pb-3" style="border-color:${tk.border};">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-800 mb-2.5">
+            <span>9:41</span>
+            <div class="w-24 h-5 bg-slate-900 rounded-full"></div>
+            <span>5G 🔋</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="font-extrabold text-base" style="color:${tk.textPrimary};">${copy.statsTabs[state.statsTab]}</div>
+            <button onclick="actions.setMode('player')" class="px-3 py-1 rounded-full text-xs font-bold" style="background:#FEF3C7; color:#B45309;">
+              ${copy.backToPlay}
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-4 pt-3.5 pb-24 phone-scroll" style="background: linear-gradient(180deg, ${tk.canvasFrom} 0%, ${tk.canvasTo} 100%);">
+          ${bodyHtml}
+        </div>
+
+        <nav class="absolute bottom-0 inset-x-0 bg-white border-t px-2 py-2 flex items-center justify-around" style="border-color:${tk.border};">
+          ${['overview', 'tweaker', 'history'].map((tab) => {
+            const active = state.statsTab === tab;
+            const icons = { overview: '📊', tweaker: '🎛️', history: '📜' };
+            return `
+              <button onclick="actions.setStatsTab('${tab}')" class="flex flex-col items-center gap-0.5 px-4 py-1 rounded-xl"
+                style="background:${active ? tk.primarySoft : 'transparent'};">
+                <span class="text-base">${icons[tab]}</span>
+                <span class="text-[10px] font-bold" style="color:${active ? tk.primary : '#94A3B8'};">${copy.statsTabs[tab]}</span>
+              </button>
+            `;
+          }).join('')}
+        </nav>
+      `;
+    }
+
+    // =========================================================================
+    // 13. MAIN STUDIO LAYOUT RENDER
+    // =========================================================================
+    function render() {
+      const copy = t();
+      const w = getWorld();
+      const phoneFont = state.lang === 'ar' ? 'phone-font-ar' : 'phone-font-en';
+
+      document.getElementById('app').innerHTML = `
+        <div class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+          <!-- LEFT: STUDIO CONTROL PANEL -->
+          <aside class="lg:col-span-5 bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4 lg:sticky lg:top-6">
+            <div>
+              <h1 class="text-lg font-extrabold text-slate-900">${copy.studioTitle}</h1>
+              <p class="text-xs text-slate-500 mt-0.5">${copy.studioSub}</p>
+            </div>
+
+            <!-- 1. Instant Mode Switcher (No PIN) -->
+            <div>
+              <div class="text-xs font-bold text-slate-600 mb-1.5">${copy.modeHeading}</div>
+              <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
+                <button onclick="actions.setMode('player')" class="py-2 px-3 rounded-xl text-xs font-extrabold transition ${state.mode === 'player' ? 'bg-amber-400 text-slate-950 shadow-sm' : 'text-slate-600'}">
+                  ⚡ ${copy.playerModeBtn}
+                </button>
+                <button onclick="actions.setMode('stats')" class="py-2 px-3 rounded-xl text-xs font-extrabold transition ${state.mode === 'stats' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600'}">
+                  📊 ${copy.statsModeBtn}
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Kids vs Parents Difficulty Preset + Tone.js Sound Toggle -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-600">${copy.audienceHeading}</span>
+                <button onclick="actions.toggleSound()" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition ${state.soundEnabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">
+                  ${state.soundEnabled ? `🔊 ${copy.soundOn}` : `🔇 ${copy.soundOff}`}
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="actions.setAudience('kids')" class="py-2.5 px-3 rounded-2xl border-2 text-xs font-extrabold transition ${state.audience === 'kids' ? 'border-amber-400 bg-amber-50 text-amber-900' : 'border-slate-100 text-slate-600 hover:border-slate-200'}">
+                  🧒 ${copy.kidsLabel}
+                </button>
+                <button onclick="actions.setAudience('parents')" class="py-2.5 px-3 rounded-2xl border-2 text-xs font-extrabold transition ${state.audience === 'parents' ? 'border-indigo-500 bg-indigo-50 text-indigo-900' : 'border-slate-100 text-slate-600 hover:border-slate-200'}">
+                  🧠 ${copy.parentsLabel}
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Collapsible Per-Game Difficulty Tweaker -->
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <button onclick="actions.toggleTweaker()" class="w-full px-3.5 py-2.5 bg-slate-50 flex items-center justify-between text-xs font-bold text-slate-800">
+                <span>🎛️ ${copy.tweakerHeading}</span>
+                <span>${state.tweakerOpen ? '▲' : '▼'}</span>
+              </button>
+              ${state.tweakerOpen ? `
+                <div class="p-3.5 bg-white">
+                  ${renderDifficultyTweakerContent(w.stats, copy)}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- 4. World Theme Switcher -->
+            <div>
+              <div class="text-xs font-bold text-slate-600 mb-1.5">${copy.worldHeading}</div>
+              <div class="space-y-1.5">
+                ${Object.values(WORLDS).map((world) => {
+                  const active = state.world === world.id;
+                  return `
+                    <button onclick="actions.setWorld('${world.id}')"
+                      class="w-full p-2 rounded-2xl border-2 flex items-center justify-between transition ${active ? 'border-slate-900 bg-slate-50' : 'border-slate-100 hover:border-slate-200'}">
+                      <div class="flex items-center gap-2">
+                        <span class="text-base">${world.emoji}</span>
+                        <span class="text-xs font-bold text-slate-900">${state.lang === 'ar' ? world.nameAr : world.nameEn}</span>
+                      </div>
+                      <div class="flex gap-1">
+                        ${world.swatches.map((hex) => `<span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background:${hex};"></span>`).join('')}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 5. Avatar Buddy Selector -->
+            <div>
+              <div class="text-xs font-bold text-slate-600 mb-1.5">${copy.avatarHeading}</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${AVATARS.map((av) => {
+                  const active = state.avatar === av.id;
+                  return `
+                    <button onclick="actions.setAvatar('${av.id}')"
+                      class="p-2 rounded-2xl border-2 flex flex-col items-center text-center transition ${active ? 'border-amber-400 bg-amber-50/70' : 'border-slate-100 hover:border-slate-200'}">
+                      ${getAvatarSvg(av.id, 44)}
+                      <div class="text-xs font-extrabold text-slate-900 mt-1">${state.lang === 'ar' ? av.nameAr : av.nameEn}</div>
+                      <div class="text-[10px] text-slate-500">${state.lang === 'ar' ? av.tagAr : av.tagEn}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 6. Language / Direction Toggle -->
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs font-bold text-slate-600">${copy.langHeading}</span>
+              <div class="flex bg-slate-100 p-1 rounded-xl">
+                <button onclick="actions.setLang('ar')" class="px-3 py-1 rounded-lg text-xs font-bold ${state.lang === 'ar' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">العربية (RTL)</button>
+                <button onclick="actions.setLang('en')" class="px-3 py-1 rounded-lg text-xs font-bold ${state.lang === 'en' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">English (LTR)</button>
+              </div>
+            </div>
+
+            <!-- 7. Collapsible Flutter Design Tokens -->
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <button onclick="actions.toggleTokens()" class="w-full px-3.5 py-2.5 bg-slate-50 flex items-center justify-between text-xs font-bold text-slate-800">
+                <span>🎨 ${copy.tokensHeading}</span>
+                <span>${state.tokensOpen ? '▲' : '▼'}</span>
+              </button>
+              ${state.tokensOpen ? `
+                <div class="p-3.5 bg-white space-y-3 text-[11px]">
+                  <div class="grid grid-cols-2 gap-1.5 font-mono">
+                    <div class="p-1.5 rounded-lg bg-slate-50">skyTop: <b>${w.player.skyTop}</b></div>
+                    <div class="p-1.5 rounded-lg bg-slate-50">hillNear: <b>${w.player.hillNear}</b></div>
+                    <div class="p-1.5 rounded-lg bg-slate-50">cardRadius: <b>${w.player.cardRadius}px</b></div>
+                    <div class="p-1.5 rounded-lg bg-slate-50">btnHeight: <b>${w.player.buttonHeight}px</b></div>
+                  </div>
+                  <button onclick="actions.copyFlutterTokens()" class="w-full py-2 rounded-xl font-bold text-white" style="background:${state.copiedTokens ? '#059669' : '#0F172A'};">
+                    ${state.copiedTokens ? copy.copiedTokens : copy.copyTokens}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </aside>
+
+          <!-- RIGHT / CENTER: REALISTIC INTERACTIVE IPHONE FRAME -->
+          <main class="lg:col-span-7 flex justify-center">
+            <div class="relative w-full max-w-[390px] h-[844px] rounded-[48px] bg-slate-900 p-3 shadow-2xl ring-1 ring-slate-900/20">
+              <div class="relative w-full h-full rounded-[38px] overflow-hidden flex flex-col phone-transition ${phoneFont}"
+                dir="${state.lang === 'ar' ? 'rtl' : 'ltr'}">
+                ${state.mode === 'player' ? renderPlayerMode(w.player, copy) : renderStatsMode(w.stats, copy)}
+                <div id="confetti-layer" class="absolute inset-0 pointer-events-none z-40 overflow-hidden"></div>
+              </div>
+            </div>
+          </main>
+
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
