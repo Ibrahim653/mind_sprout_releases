@@ -89,11 +89,12 @@ Try the interactive studio prototype right now in your browser (GitHub Pages):
 ## Highlights
 
 - **3 Illustrated Worlds & 3 Reactive Buddies:** Explore **Morning Meadow**, **Starry Observatory**, and **Mint Lagoon** with **Bomo** (Owl), **Ziko** (Robot), and **Felfel** (Fox), complete with unlockable accessories.
-- **4 Mini-Games (4-Pillar Brain Radar):**
+- **5 Mini-Games (5-Pillar Brain Radar):**
   - **Light Trail (ذاكرة الأضواء):** Musical 3×3 memory grid with pentatonic tones.
   - **Color Trick (خدعة الألوان):** Kids 3-color emoji match & Parents 4-color Stroop clash.
   - **Quick Pop (حساب سريع):** Speed math with combos scaled for Kids & Parents.
   - **Odd Sprout Out (النبتة المختلفة):** Visual logic, odd-one-out, and pattern sequences.
-- **Family-First Modes:** Up to 4 isolated local **Family Profiles**, **Pass-and-Play "Kid vs. Parent" Duels**, **Online Friend Challenge Rooms**, a **60-Second First-Run Brain Snapshot**, and dual **Kids (5–9) / Parents (Pro)** difficulty with **Zen Mode**.
+  - **Letter Garden (حديقة الحروف):** Word-collect flower wheel + intersecting crossword vines across **60 handcrafted Arabic & English puzzles** with hidden Dewdrop bonus words!
+- **Family-First Modes:** Up to 4 isolated local **Family Profiles**, **Pass-and-Play "Kid vs. Parent" Duels**, **Online Friend Challenge Rooms (5-Game Grand Medley)**, a **60-Second 5-Bite First-Run Brain Snapshot**, and dual **Kids (5–9) / Parents (Pro)** difficulty with **Zen Mode**.
 - **Adventure, Tower & Living Sprout Garden:** 30-stage Adventure Map with Boss Gauntlets, Endless Brain Tower with milestone chests, evolving Sprout Garden (Levels 1–10), Daily Workouts, Quests, Badges, and unified Hearts + Sparks economy.
 - **Offline-First & Backup Safe:** All progress saves locally with checksummed `MS2:` clipboard Backup & Restore in Stats Mode.
