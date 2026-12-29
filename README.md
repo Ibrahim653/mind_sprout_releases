@@ -5,7 +5,7 @@
     <img src="https://img.shields.io/badge/⬇_Download_Android_APK-16A34A?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" />
   </a>
   <a href="https://ibrahim653.github.io/mind_sprout_releases/">
-    <img src="https://img.shields.io/badge/▶_Play_Live_Demo-0D9488?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Play Live Demo" />
+    <img src="https://img.shields.io/badge/📱_App_Showcase_%26_Download-0D9488?style=for-the-badge&logo=googlechrome&logoColor=white" alt="App Showcase & Download Page" />
   </a>
   <img src="https://img.shields.io/badge/Bilingual-Arabic_RTL_%2F_English_LTR-F59E0B?style=for-the-badge" alt="Bilingual AR/EN" />
 </p>
@@ -23,28 +23,29 @@ This repository hosts official **Android APK releases** and the **live interacti
 
 ---
 
-## Live Interactive Demo
+## App Showcase & Download Page
 
-Try the interactive studio prototype right now in your browser (GitHub Pages):
+Explore real screenshots, features, and the 1-tap Android APK installer page (GitHub Pages):
 
-- **Live Demo:** **[https://ibrahim653.github.io/mind_sprout_releases/](https://ibrahim653.github.io/mind_sprout_releases/)**
+- **Landing Page:** **[https://ibrahim653.github.io/mind_sprout_releases/](https://ibrahim653.github.io/mind_sprout_releases/)**
+- **Friend Challenge Invite Page:** **[https://ibrahim653.github.io/mind_sprout_releases/join/](https://ibrahim653.github.io/mind_sprout_releases/join/)**
 
 <table>
   <tr>
     <td align="center" width="50%">
       <a href="https://ibrahim653.github.io/mind_sprout_releases/">
-        <img src="docs/screenshots/01_play_hub_meadow_ar.png" width="260" alt="Launch Mind Sprout Live Demo — Morning Meadow (Arabic RTL)" />
+        <img src="docs/screenshots/01_play_hub_meadow_ar.png" width="260" alt="Mind Sprout Showcase — Play Hub (Arabic RTL)" />
       </a>
     </td>
     <td align="center" width="50%">
       <a href="https://ibrahim653.github.io/mind_sprout_releases/">
-        <img src="docs/screenshots/02_play_hub_observatory_en.png" width="260" alt="Launch Mind Sprout Live Demo — Starry Observatory (English LTR)" />
+        <img src="docs/screenshots/02_play_hub_observatory_en.png" width="260" alt="Mind Sprout Showcase — Play Hub (English LTR)" />
       </a>
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <b>Click either preview to launch the live demo</b> — switch between 3 worlds &amp; 3 buddies, toggle Arabic RTL ↔ English LTR, test Kids vs Parents difficulty, play mini-games, and inspect Stats Mode.
+      <b>Tap either preview to open the Android APK download &amp; showcase page</b> (the legacy HTML prototype has been retired in favor of the real Flutter Android app).
     </td>
   </tr>
 </table>
