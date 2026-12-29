@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>نبتة الذكاء — انضم إلى التحدي | Mind Sprout</title>
+  <meta name="description" content="Join a Mind Sprout Friend Challenge room or download the free bilingual family brain game APK." />
+  <style>
+    :root {
+      --bg1: #93d5ff;
+      --bg2: #e7f8ee;
+      --card: rgba(255, 255, 255, 0.96);
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --leaf: #16a34a;
+      --leaf-dark: #15803d;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --gold-bg: #fef3c7;
+      --gold-border: #f59e0b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Readex Pro", Tahoma, sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, #c8eeff 45%, var(--bg2) 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 26px;
+      border: 2px solid #fde68a;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .badge {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .lang-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .hero-emoji { font-size: 46px; line-height: 1.1; margin: 4px 0 8px; }
+    h1 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
+    .sub { margin: 0 0 18px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .room-box {
+      background: var(--gold-bg);
+      border: 2px solid var(--gold-border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .room-box.hidden { display: none; }
+    .room-label { font-size: 12px; font-weight: 800; color: #92400e; margin-bottom: 4px; }
+    .room-code {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      direction: ltr;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      border: none;
+      text-decoration: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 10px;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-copy {
+      background: var(--primary);
+      box-shadow: 0 4px 0 var(--primary-dark);
+      margin-bottom: 0;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+    .btn-apk {
+      background: var(--leaf);
+      box-shadow: 0 4px 0 var(--leaf-dark);
+    }
+    .btn-demo {
+      background: var(--teal);
+      box-shadow: 0 4px 0 var(--teal-dark);
+      margin-bottom: 6px;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .toast {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #166534;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="top">
+      <span class="badge" id="badge">مجانية • بدون إعلانات</span>
+      <button class="lang-btn" id="langBtn" type="button">English</button>
+    </div>
+
+    <div class="hero-emoji">🌱🏆</div>
+    <h1 id="title">تحدّي نبتة الذكاء!</h1>
+    <p class="sub" id="sub">صديقك يدعوك لتحدي الذاكرة والتركيز والحساب والمنطق والحروف.</p>
+
+    <div class="room-box hidden" id="roomBox">
+      <div class="room-label" id="roomLabel">رمز غرفة التحدي</div>
+      <div class="room-code" id="roomCode">------</div>
+      <button class="btn btn-copy" id="copyBtn" type="button">📋 نسخ رمز الغرفة</button>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <a class="btn btn-apk" id="apkBtn" href="https://github.com/Ibrahim653/mind_sprout_releases/releases/latest">
+      ⬇️ تحميل تطبيق أندرويد (v1.3.1)
+    </a>
+    <a class="btn btn-demo" id="demoBtn" href="../">
+      ▶ جرّب اللعبة الآن من المتصفح
+    </a>
+
+    <p class="note" id="note">
+      افتح التطبيق → العبوا معاً → تحدَّ أصدقاءك → الصق رمز الغرفة لبدء التحدي فوراً!
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var rawCode = (params.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+
+      var i18n = {
+        ar: {
+          dir: 'rtl',
+          langBtn: 'English',
+          badge: 'مجانية • بدون إعلانات',
+          title: 'تحدّي نبتة الذكاء!',
+          sub: 'صديقك يدعوك لتحدي الذاكرة والتركيز والحساب والمنطق والحروف.',
+          roomLabel: 'رمز غرفة التحدي',
+          copyBtn: '📋 نسخ رمز الغرفة',
+          copied: 'تم نسخ الرمز! افتح اللعبة وانضم للغرفة ✅',
+          apkBtn: '⬇️ تحميل تطبيق أندرويد (v1.3.1)',
+          demoBtn: '▶ جرّب اللعبة الآن من المتصفح',
+          note: 'افتح التطبيق → العبوا معاً → تحدَّ أصدقاءك → الصق رمز الغرفة لبدء التحدي فوراً!'
+        },
+        en: {
+          dir: 'ltr',
+          langBtn: 'العربية',
+          badge: 'Free • Ad-Free',
+          title: 'Mind Sprout Challenge!',
+          sub: 'A friend invited you to a family brain duel across memory, focus, math, logic & words.',
+          roomLabel: 'Challenge Room Code',
+          copyBtn: '📋 Copy Room Code',
+          copied: 'Room code copied! Open Mind Sprout and join ✅',
+          apkBtn: '⬇️ Download Android APK (v1.3.1)',
+          demoBtn: '▶ Play Live Web Demo',
+          note: 'Open Mind Sprout → Play Together → Challenge Friends → paste the room code to play!'
+        }
+      };
+
+      var lang = (params.get('lang') === 'en') ? 'en' : 'ar';
+
+      if (rawCode.length >= 4) {
+        document.getElementById('roomBox').classList.remove('hidden');
+        document.getElementById('roomCode').textContent = rawCode;
+      }
+
+      function render() {
+        var t = i18n[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = t.dir;
+        document.getElementById('langBtn').textContent = t.langBtn;
+        document.getElementById('badge').textContent = t.badge;
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('sub').textContent = t.sub;
+        document.getElementById('roomLabel').textContent = t.roomLabel;
+        document.getElementById('copyBtn').textContent = t.copyBtn;
+        document.getElementById('apkBtn').textContent = t.apkBtn;
+        document.getElementById('demoBtn').textContent = t.demoBtn;
+        document.getElementById('note').textContent = t.note;
+        document.getElementById('toast').textContent = '';
+      }
+
+      document.getElementById('langBtn').addEventListener('click', function () {
+        lang = (lang === 'ar') ? 'en' : 'ar';
+        render();
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', function () {
+        if (!rawCode) return;
+        var done = function () {
+          document.getElementById('toast').textContent = i18n[lang].copied;
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(rawCode).then(done).catch(done);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = rawCode;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

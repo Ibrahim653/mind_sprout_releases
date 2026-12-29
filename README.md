@@ -18,7 +18,7 @@ This repository hosts official **Android APK releases** and the **live interacti
 ## Download for Android
 
 - **Latest Release:** **[Download Mind Sprout APK](https://github.com/Ibrahim653/mind_sprout_releases/releases/latest)**
-- **Architecture:** Lightweight `arm64-v8a` APK (~22.8 MB) for modern Android phones.
+- **Architecture:** Lightweight `arm64-v8a` APK (~24.3 MB, offline fonts + R8 minified) for modern Android phones.
 - **Updates Preserve Progress:** Installing a newer APK directly over your existing Mind Sprout app keeps all family profiles, Sparks, Garden level, Adventure progress, and badges intact. The app also includes an automatic in-app update checker (and a manual **Check for App Updates** button in Stats Mode).
 
 ---
@@ -57,29 +57,29 @@ Try the interactive studio prototype right now in your browser (GitHub Pages):
   <tr>
     <td align="center" width="33%">
       <img src="docs/screenshots/01_play_hub_meadow_ar.png" width="230" alt="Play Hub — Morning Meadow (Arabic RTL)" /><br />
-      <sub><b>Play Hub (Arabic RTL)</b><br />Morning Meadow &amp; Bomo</sub>
+      <sub><b>Play Hub (Arabic RTL)</b><br />Daily Workout &amp; Spark Jar</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/02_play_hub_observatory_en.png" width="230" alt="Play Hub — Starry Observatory (English LTR)" /><br />
-      <sub><b>Play Hub (English LTR)</b><br />Starry Observatory &amp; Ziko</sub>
+      <img src="docs/screenshots/02_play_hub_observatory_en.png" width="230" alt="Play Hub — English LTR" /><br />
+      <sub><b>Play Hub (English LTR)</b><br />Arabic-Only Badge on Letter Garden</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/03_light_trail.png" width="230" alt="Light Trail Mini-Game" /><br />
-      <sub><b>Light Trail (ذاكرة الأضواء)</b><br />3×3 Memory + Helper Tools</sub>
+      <img src="docs/screenshots/03_light_trail.png" width="230" alt="Letter Garden Mini-Game" /><br />
+      <sub><b>Letter Garden (حديقة الحروف)</b><br />Enriched Arabic Riddles &amp; Wheel</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
       <img src="docs/screenshots/04_color_trick.png" width="230" alt="Color Trick Mini-Game" /><br />
-      <sub><b>Color Trick (خدعة الألوان)</b><br />Parents Stroop Clash</sub>
+      <sub><b>Color Trick (خدعة الألوان)</b><br />Color-Blind Shapes &amp; Stroop</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/05_quick_pop.png" width="230" alt="Quick Pop Mini-Game" /><br />
-      <sub><b>Quick Pop (حساب سريع)</b><br />Speed Math + Combos</sub>
+      <img src="docs/screenshots/05_quick_pop.png" width="230" alt="Odd Sprout Out Mini-Game" /><br />
+      <sub><b>Odd Sprout Out (النبتة المختلفة)</b><br />Corner Shape Badges &amp; Logic</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/06_stats_dashboard.png" width="230" alt="Stats Mode Dashboard" /><br />
-      <sub><b>Stats Mode</b><br />Cognitive Breakdown &amp; Best Scores</sub>
+      <img src="docs/screenshots/06_stats_dashboard.png" width="230" alt="Living Sprout Garden" /><br />
+      <sub><b>Living Sprout Garden</b><br />Harvest Orbs &amp; Sprout Shop</sub>
     </td>
   </tr>
 </table>
@@ -94,7 +94,7 @@ Try the interactive studio prototype right now in your browser (GitHub Pages):
   - **Color Trick (خدعة الألوان):** Kids 3-color emoji match & Parents 4-color Stroop clash.
   - **Quick Pop (حساب سريع):** Speed math with combos scaled for Kids & Parents.
   - **Odd Sprout Out (النبتة المختلفة):** Visual logic, odd-one-out, and pattern sequences.
-  - **Letter Garden (حديقة الحروف):** Word-collect flower wheel + intersecting crossword vines across **60 handcrafted Arabic & English puzzles** with hidden Dewdrop bonus words!
-- **Family-First Modes:** Up to 4 isolated local **Family Profiles**, **Pass-and-Play "Kid vs. Parent" Duels**, **Online Friend Challenge Rooms (5-Game Grand Medley)**, a **60-Second 5-Bite First-Run Brain Snapshot**, and dual **Kids (5–9) / Parents (Pro)** difficulty with **Zen Mode**.
+  - **Letter Garden (حديقة الحروف):** Word-collect flower wheel + numbered intersecting crossword vines across **150 Arabic puzzles (466 words)** with varied clue types (riddles, opposites, synonyms, proverbs, trivia), Parents mystery peek hints, and a clickable Dewdrop Bonus Word Jar!
+- **Family-First Modes:** Up to 4 isolated local **Family Profiles**, **Pass-and-Play "Kid vs. Parent" Duels** with PNG Victory Share Cards, **Online Friend Challenge Rooms** with smart `/join/` invite links, opt-in **Daily Streak & Harvest Reminders**, and dual **Kids (5–9) / Parents (Pro)** difficulty with **Zen Mode**, Haptics, and Calm Motion controls.
 - **Adventure, Tower & Living Sprout Garden:** 30-stage Adventure Map with Boss Gauntlets, Endless Brain Tower with milestone chests, evolving Sprout Garden (Levels 1–10), Daily Workouts, Quests, Badges, and unified Hearts + Sparks economy.
-- **Offline-First & Backup Safe:** All progress saves locally with checksummed `MS2:` clipboard Backup & Restore in Stats Mode.
+- **100% Offline-First & Backup Safe:** Bundled Arabic (`Readex Pro`) & English (`Fredoka`) fonts, Drift SQLite puzzle catalog, local progress with checksummed `MS2:` Backup & Restore in Stats Mode.
