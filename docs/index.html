@@ -21,6 +21,7 @@
       --amber-border: #f59e0b;
       --border: #e2e8f0;
     }
+    html { scroll-behavior: smooth; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -143,6 +144,24 @@
       color: var(--muted);
       font-weight: 600;
     }
+    .apk-alert {
+      margin: 14px auto 0;
+      max-width: 680px;
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #78350f;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+    .apk-alert a {
+      color: #b45309;
+      font-weight: 900;
+      text-decoration: underline;
+      white-space: nowrap;
+    }
     .section {
       background: var(--card);
       border: 1px solid var(--border);
@@ -202,9 +221,42 @@
       font-size: 13px;
       color: var(--muted);
     }
+    .trust-box {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .trust-box h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #78350f;
+    }
+    .trust-box p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: #92400e;
+      font-weight: 600;
+    }
+    .trust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .trust-pill {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
     .steps {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
     }
     .step {
@@ -263,6 +315,9 @@
       <div class="version-note" id="versionNote">
         متوافق مع هواتف أندرويد الحديثة (arm64-v8a) • التحديثات تحفظ جميع الشرارات والمستويات والأوسمة.
       </div>
+      <div class="apk-alert" id="apkAlert">
+        ℹ️ <strong>ملاحظة مهمة:</strong> اللعبة ليست على جوجل بلاي بعد، لذلك قد يظهر تحذير أندرويد التلقائي أثناء التحميل أو التثبيت — هذا طبيعي وآمن 100%. <a href="#installSection">اعرف السبب وطريقة التثبيت ↓</a>
+      </div>
     </section>
 
     <section class="section">
@@ -300,8 +355,20 @@
       <div class="features" id="featuresGrid"></div>
     </section>
 
-    <section class="section">
+    <section class="section" id="installSection">
       <h2 id="installTitle">طريقة التثبيت على أندرويد (في ٣٠ ثانية)</h2>
+      <div class="trust-box">
+        <h3 id="trustTitle">🛡️ لماذا يظهر تحذير عند التحميل أو التثبيت؟ (أمر طبيعي وآمن 100%)</h3>
+        <p id="trustBody">
+          لأن اللعبة في مرحلة الإطلاق الأولي وليست على متجر جوجل بلاي بعد، يعرض أندرويد وChrome تحذيراً تلقائياً لأي ملف APK من خارج المتجر — وليس لأن التطبيق يحتوي على أي خطر.
+        </p>
+        <div class="trust-pills" id="trustPills">
+          <span class="trust-pill">🔒 بدون صلاحيات حساسة (لا كاميرا أو جهات اتصال أو موقع)</span>
+          <span class="trust-pill">✈️ تعمل بدون إنترنت بالكامل (جرّبها والنت مقفول)</span>
+          <span class="trust-pill">🚫 بدون إعلانات وبدون تسجيل حساب</span>
+          <span class="trust-pill">✅ نسخة موقّعة رسمياً مع SHA256SUMS.txt</span>
+        </div>
+      </div>
       <div class="steps" id="installSteps"></div>
     </section>
 
@@ -346,11 +413,22 @@
             ['🗺️ ٣٠ مرحلة وبرج لا نهائي', 'خريطة مغامرات بـ ٣ فصول وتحديات زعماء، مع برج ذكاء متصاعد ومكافآت يومية.'],
             ['🔔 تذكير يومي اختياري', 'تذكير لطيف واحد الساعة ٧ مساءً فقط إذا فعّلته بنفسك — بدون إزعاج أو إشعارات عشوائية.']
           ],
+          apkAlertPrefix: 'ℹ️ ملاحظة مهمة: اللعبة ليست على جوجل بلاي بعد، لذلك قد يظهر تحذير أندرويد التلقائي أثناء التحميل أو التثبيت — هذا طبيعي وآمن 100%. ',
+          apkAlertLink: 'اعرف السبب وطريقة التثبيت ↓',
           installTitle: 'طريقة التثبيت على أندرويد (في ٣٠ ثانية)',
+          trustTitle: '🛡️ لماذا يظهر تحذير عند التحميل أو التثبيت؟ (أمر طبيعي وآمن 100%)',
+          trustBody: 'لأن اللعبة في مرحلة الإطلاق الأولي وليست على متجر جوجل بلاي بعد، يعرض أندرويد وChrome تحذيراً تلقائياً لأي ملف APK من خارج المتجر — وليس لأن التطبيق يحتوي على أي خطر.',
+          trustPills: [
+            '🔒 بدون صلاحيات حساسة (لا كاميرا أو جهات اتصال أو موقع)',
+            '✈️ تعمل بدون إنترنت بالكامل (جرّبها والنت مقفول)',
+            '🚫 بدون إعلانات وبدون تسجيل حساب',
+            '✅ نسخة موقّعة رسمياً مع SHA256SUMS.txt'
+          ],
           steps: [
-            ['١. اضغط «تحميل تطبيق أندرويد»', 'سيبدأ تحميل ملف APK الرسمي مباشرة من GitHub Releases بحجم ٢٤ ميجابايت فقط.'],
-            ['٢. اسمح بالتثبيت لمرة واحدة', 'عند فتح الملف، قد يطلب أندرويد السماح بالتثبيت من المتصفح (Chrome) — وافق وأكمل التثبيت بأمان.'],
-            ['٣. افتح والعب بدون إنترنت!', 'النسخة موقّعة رقمياً ومرفق معها ملف SHA256SUMS.txt للتحقق، وكل تحديث جديد يحفظ تقدمك بالكامل.']
+            ['١. حمّل الملف وتخطَّ تحذير المتصفح', 'اضغط «تحميل تطبيق أندرويد» (24 MB). لو ظهرت رسالة Chrome «قد يكون الملف ضاراً» اضغط «التنزيل على أي حال».'],
+            ['٢. اسمح بالتثبيت لمرة واحدة', 'عند فتح ملف APK، فعّل خيار «السماح بالتثبيت من هذا المصدر» للمتصفح ثم ارجع واضغط «تثبيت».'],
+            ['٣. لو ظهر تحذير Google Play Protect', 'اضغط «مزيد من التفاصيل» ثم اختر «التثبيت على أي حال» (تحذير تلقائي فقط لأن التطبيق خارج المتجر).'],
+            ['٤. افتح والعب بدون إنترنت!', 'النسخة موقّعة رقمياً ومرفق معها SHA256SUMS.txt للتحقق، وكل تحديث جديد يحفظ تقدمك بالكامل.']
           ],
           footerNote: 'نبتة الذكاء — صُنعت بحب للعائلة العربية بدون إعلانات أو تتبّع مزعج.'
         },
@@ -382,11 +460,22 @@
             ['🗺️ 30 Stages & Endless Tower', '3 themed Adventure chapters with Boss Gauntlets plus an escalating Brain Tower and daily quests.'],
             ['🔔 Optional Daily Reminder', '1 gentle 7:00 PM reminder only if you opt in — zero spam, zero forced popups.']
           ],
+          apkAlertPrefix: 'ℹ️ Important: Not on Google Play yet, so Android & Chrome may show a standard APK warning — completely normal & 100% safe. ',
+          apkAlertLink: 'See why & install steps ↓',
           installTitle: 'How to Install on Android (30 Seconds)',
+          trustTitle: '🛡️ Why does Android show a warning? (Completely normal & 100% safe)',
+          trustBody: 'Because Mind Sprout is in early direct release and not on Google Play yet, Android and Chrome automatically warn for any APK downloaded outside the store — not because the app is unsafe.',
+          trustPills: [
+            '🔒 Zero sensitive permissions (no camera, contacts, or location)',
+            '✈️ Works 100% offline (even in Airplane Mode)',
+            '🚫 Zero ads & no account required',
+            '✅ Officially signed APK with SHA256SUMS.txt'
+          ],
           steps: [
-            ['1. Tap Download Android APK', 'Downloads the official 24 MB signed APK directly from GitHub Releases.'],
-            ['2. Allow Install Once', 'When opening the APK, Android may ask to allow installs from Chrome — toggle it on and tap Install.'],
-            ['3. Open & Play Offline!', 'Verified with SHA256SUMS.txt on GitHub Releases. Installing updates keeps 100% of your progress.']
+            ['1. Download & bypass Chrome warning', 'Tap Download Android APK (~24 MB). If Chrome says "File might be harmful", tap "Download anyway".'],
+            ['2. Allow browser install once', 'When opening the APK, enable "Allow from this source" for your browser, then go back and tap Install.'],
+            ['3. If Google Play Protect appears', 'Tap "More details" then choose "Install anyway" (standard warning for apps outside Google Play).'],
+            ['4. Open & Play Offline!', 'Verified with SHA256SUMS.txt on GitHub Releases. Installing updates keeps 100% of your progress.']
           ],
           footerNote: 'Mind Sprout — Built ad-free for families, offline-first.'
         }
@@ -409,12 +498,29 @@
         document.getElementById('downloadBtn').href = latestApkUrl;
         document.getElementById('joinBtn').textContent = t.joinBtn;
         document.getElementById('versionNote').textContent = t.versionNote;
+        var apkAlertEl = document.getElementById('apkAlert');
+        apkAlertEl.textContent = '';
+        apkAlertEl.appendChild(document.createTextNode(t.apkAlertPrefix));
+        var apkAlertAnchor = document.createElement('a');
+        apkAlertAnchor.href = '#installSection';
+        apkAlertAnchor.textContent = t.apkAlertLink;
+        apkAlertEl.appendChild(apkAlertAnchor);
         document.getElementById('shotsTitle').textContent = t.shotsTitle;
         for (var i = 0; i < 6; i++) {
           document.getElementById('shot' + (i + 1)).textContent = t.shots[i];
         }
         document.getElementById('featuresTitle').textContent = t.featuresTitle;
         document.getElementById('installTitle').textContent = t.installTitle;
+        document.getElementById('trustTitle').textContent = t.trustTitle;
+        document.getElementById('trustBody').textContent = t.trustBody;
+        var trustPillsEl = document.getElementById('trustPills');
+        trustPillsEl.textContent = '';
+        t.trustPills.forEach(function (label) {
+          var pill = document.createElement('span');
+          pill.className = 'trust-pill';
+          pill.textContent = label;
+          trustPillsEl.appendChild(pill);
+        });
         document.getElementById('footerNote').textContent = t.footerNote;
 
         var pills = document.getElementById('heroPills');
